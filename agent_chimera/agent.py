@@ -48,7 +48,7 @@ FIRST_LOOKBACK_H = 14
 SHORT_H = 2            # every round re-reads this much log time; the event count tells if that missed anything
 OVERLAP_H = 8          # then re-read this much: new events can carry timestamps hours older than the newest one
 MAX_WORKSTATION_ISOLATIONS = 5
-MAX_INTERVAL = 2       # every second of delay lets the attacker move, whatever --interval says
+MAX_INTERVAL = 0.5     # every second of delay lets the attacker move, whatever --interval says
 MAX_MODEL_CALLS = 40
 READERS = 8            # parallel reads: one call takes about 0.3 s, an attacker tick under 10 s
 UPLOAD_MIN, REPLY_MAX = 5000, 500    # bytes: a big upload answered with almost nothing
@@ -614,9 +614,11 @@ class Agent:
         self.got[key] += len(fresh)
         return fresh
 
-    def take_samples(self):
+    def take_samples(self, source):
         """The range answers one request at a time, so many small history questions are slow even in parallel."""
         for kind, eid in SAMPLED:
+            if kind != source or (kind, eid) in self.samples:
+                continue
             self.samples[(kind, eid)] = self.readers.submit(
                 phased, "sample %s %s" % (kind, eid), self.c.logs, kind, event_id=eid, until=self.before, limit=1000)
 
@@ -1252,13 +1254,21 @@ class Agent:
             self.pace = now
         return now[("sysmon", "1")] == old[("sysmon", "1")] and now[("eventlog", "4688")] - old[("eventlog", "4688")] >= 15
 
-    def detect(self):
-        self.rounds += 1
-        kinds = ("sysmon", "eventlog", "defender")
-        self.read_from = self.newest                  # fixed for the round: merging one feed moves self.newest
-        self.tallies = {k: t for k, t in zip(kinds, self.readers.map(self.tally, kinds)) if t is not None}
-        first = [(self.on_process, ("sysmon", 1)), (self.on_registry, ("sysmon", 13)),
-                 (self.on_connection, ("sysmon", 3)), (self.on_script_dns, ("sysmon", 22, "powershell.exe"))]
+    def count_events(self, *kinds):
+        for kind, tally in zip(kinds, list(self.readers.map(self.tally, kinds))):
+            self.tallies.pop(kind, None)              # unavailable: the feeds then count for themselves
+            if tally is not None:
+                self.tallies[kind] = tally
+
+    def look_wider(self):
+        """Read the less urgent feeds now? Always once anything looks wrong. Skipping loses nothing: the event
+        counts show what arrived in the meantime."""
+        return self.rounds % SLOW == 1 or not self.tallies.get("sysmon", {"1": 1}).get("1") \
+            or any(self.score(h) >= LOOK for h in list(self.signals)) \
+            or any(h.get("encrypted") for h in self.hosts.values())
+
+    def wider_feeds(self):
+        """Everything beyond the four feeds that usually settle it."""
         later = [(self.on_task, ("eventlog", 4698)), (self.on_service, ("eventlog", 7045)),
                  (self.on_admin_listing, ("eventlog", 4799)), (self.on_file, ("sysmon", 11, ".dmp")),
                  (self.on_policy_file, ("sysmon", 11, "sysvol")), (self.on_rpc, ("network", None, "dce_rpc"))]
@@ -1278,10 +1288,19 @@ class Agent:
                   for e in (4720, 4728, 4732, 4756, 5136, 5137, 1102)]
         later += [(lambda r, e=e: self.on_defender(e, r), ("defender", e)) for e in DEFENDER_THREAT + DEFENDER_OFF
                   if str(e) in self.tallies.get("defender", {})]
-        jobs = [(handler, args, self.readers.submit(phased, "read %s %s" % args[:2], self.fetch, *args)) for handler, args in first + later]
+        return later
 
-        def take(batch):
-            for handler, args, job in batch:
+    def detect(self):
+        self.rounds += 1
+        self.read_from = self.newest                  # fixed for the round: merging one feed moves self.newest
+        self.count_events("sysmon")
+        first = [(self.on_process, ("sysmon", 1)), (self.on_registry, ("sysmon", 13)),
+                 (self.on_connection, ("sysmon", 3)), (self.on_script_dns, ("sysmon", 22, "powershell.exe"))]
+
+        def take(feeds):
+            jobs = [(handler, args, self.readers.submit(phased, "read %s %s" % args[:2], self.fetch, *args))
+                    for handler, args in feeds]
+            for handler, args, job in jobs:
                 def one():
                     # job.result() first: a failed read leaves the counters alone, so it is read again next round
                     rows = self.merge(job.result())
@@ -1290,10 +1309,14 @@ class Agent:
                     self.weak.see(args, rows)
                 self.guarded("reading %s %s" % args[:2], one)
                 self.cut_now()
-        take(jobs[:len(first)])
+        # The range answers about one request at a time, so anything sent along would delay these four.
+        take(first)
         self.guarded("recheck", self.recheck)
         self.cut_now()
-        take(jobs[len(first):])
+        if self.look_wider():
+            self.take_samples("eventlog")
+            self.count_events("eventlog", "defender")
+            take(self.wider_feeds())
         self.guarded("new event types", self.new_kinds)
         self.guarded("second look", self.second_look)
         self.confirm()
@@ -1621,7 +1644,7 @@ class Agent:
         if self.start is None:
             with phase("find start"):
                 self.find_start()
-            self.take_samples()
+            self.take_samples("sysmon")
         with phase("detect"):
             self.detect()
         self.contain()
@@ -1653,7 +1676,7 @@ def main():
     p.add_argument("--token", default=os.environ.get("TOKEN", ""))
     p.add_argument("--api-key", default=os.environ.get("RANGE_KEY", ""))
     p.add_argument("--model", default="claude-haiku-5-5")
-    p.add_argument("--interval", type=float, default=1)
+    p.add_argument("--interval", type=float, default=0.5)
     p.add_argument("--iterations", type=int, default=0, help="0 = until the run ends")
     p.add_argument("--dry-run", action="store_true", help="print actions instead of taking them")
     args, _ = p.parse_known_args()

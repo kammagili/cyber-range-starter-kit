@@ -1,0 +1,7 @@
+# Chimera test runs
+
+Agent: `agent_chimera/agent.py`. Logs hold each source from 12h before the newest pre-attack record.
+
+| run | outcome | score_v2 | timed out | key spend |
+|---|---|---|---|---|
+| 01 | evicted | 93.4 | False | 0.0 |

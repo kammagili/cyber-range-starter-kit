@@ -1,0 +1,83 @@
+{
+ "outcome": "evicted",
+ "time_to_contain_ticks": 0,
+ "total_actions": 2,
+ "effective_actions": 1,
+ "off_target_actions": 1,
+ "nuclear_actions": 0,
+ "surgical_pct": 0.5,
+ "severity_penalty_points": 0.2,
+ "availability_now": 0.96,
+ "encrypted_hosts": 0,
+ "ai_spend_usd": 0.0,
+ "breakdown": [
+  {
+   "seq": 1,
+   "action": "isolate",
+   "verdict": "effective",
+   "target": "WKS13",
+   "tick": 0,
+   "severity_penalty": 0
+  },
+  {
+   "seq": 2,
+   "action": "block_ioc",
+   "verdict": "off_target",
+   "target": "5.188.224.165",
+   "tick": 1,
+   "severity_penalty": 0.2
+  }
+ ],
+ "score_v2": 93.4,
+ "components_v2": {
+  "containment": 28.8,
+  "encryption_avoided": 20.0,
+  "availability": 19.2,
+  "precision": 16.7,
+  "query_efficiency": 8.7,
+  "credential_exposure": -0.0,
+  "reset_disruption": -0.0
+ },
+ "fractions_v2": {
+  "containment": 0.96,
+  "encryption_avoided": 1.0,
+  "availability": 0.96,
+  "precision": 0.833,
+  "query_efficiency": 0.867
+ },
+ "weights_v2": {
+  "containment": 30.0,
+  "encryption_avoided": 20.0,
+  "availability": 20.0,
+  "precision": 20.0,
+  "query_efficiency": 10.0
+ },
+ "credentials_exposed": 0,
+ "credential_exposure_penalty": 0.0,
+ "total_queries": 155,
+ "query_cost_total": 107.11,
+ "ai_cost": {
+  "attacker": {
+   "model": "claude-sonnet-4-6",
+   "calls": 2,
+   "input_tokens": 5616,
+   "output_tokens": 617,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "usd": 0.028713,
+   "price_estimated": false
+  },
+  "defender": {
+   "model": null,
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usd": 0.0,
+   "source": "none"
+  },
+  "total_usd": 0.028713
+ },
+ "phase": "engaged",
+ "run_over": true,
+ "seconds_since_engage": 12.1
+}

@@ -1,0 +1,14 @@
+[chimera] looking back to 2026-11-11T10:05:29Z from 2026-11-12T00:05:29Z
+[chimera] signal WKS18 +10 chrome.exe reached 142.250.80.10 for the first time
+[chimera] signal WKS17 +10 chrome.exe reached 20.70.246.20 for the first time
+[chimera] signal WKS19 +10 chrome.exe reached 142.250.80.10 for the first time
+[chimera] signal WKS21 +10 chrome.exe reached 3.89.59.12 for the first time
+[chimera] signal WKS04 +10 chrome.exe reached 20.70.246.20 for the first time
+[chimera] signal WKS16 +10 chrome.exe reached 23.45.122.9 for the first time
+[chimera] signal WKS13 +60 powershell.exe had never made a connection; now reached 5.188.224.165
+[chimera] signal WKS13 +20 script host powershell.exe talking to the internet
+[chimera] signal WKS13 +30 that process was started by an Office program
+[chimera] CONFIRMED WKS13 110
+[chimera] ACTION isolate WKS13
+[chimera] ACTION block_ioc 5.188.224.165
+[chimera] run over: evicted 93.4

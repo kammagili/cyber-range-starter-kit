@@ -169,6 +169,7 @@ class Detector:
         self.snap, self.peers, self.artifacts = {}, {}, collections.defaultdict(dict)
         self.domain = ""
         self.start_encrypted, self.spreading = 0, False
+        self.cut, self.cut_failed = set(), set()        # hosts isolated by us, and failed attempts
         self.pool = ThreadPoolExecutor(WORKERS)
         # Facts that only mean something once they are joined with each other.
         self.scripts = {}                               # (host, pid) -> script host process
@@ -645,8 +646,10 @@ class Detector:
                     if pid in self.procs[h] or base(i).lower() in SCRIPT_HOSTS
                     or 0 < len(self.images.get(base(i).lower(), ())) < COMMON_HOSTS]
         bad_host = [h for h in hosts if self.host_score(h)[0] >= HOST_SUSPECT + 1]
-        if not (bad_proc or bad_host):
-            return None                     # steady beacons alone are decoys: attack-free worlds have them
+        tool_on_bad_host = [(h, i) for h, _, i in d["procs"] if h in bad_host and base(i).lower() not in BROWSERS]
+        if not (bad_proc or tool_on_bad_host):
+            # Decoy beacons come from infected hosts too, but no process is ever logged behind them.
+            return None
         is_ip = external_ip(target)
         for kind in (("network", "firewall", "sysmon") if is_ip else ("sysmon", "network", "dnsserver")):
             normal = self.in_baseline(target, kind, exact=True)
@@ -658,7 +661,7 @@ class Detector:
             reasons.append("steady beacon interval from " + ", ".join(sorted(beacon)[:4]))
         if bad_proc:
             points += 3
-            reasons.append("contacted by " + ", ".join(sorted({f"{base(i)} on {h}" for h, i in bad_proc})[:4]))
+        reasons.append("contacted by " + ", ".join(sorted({f"{base(i)} on {h}" for h, i in bad_proc or tool_on_bad_host})[:4]))
         if bad_host:
             points += 2
             reasons.append("used by suspicious hosts " + ", ".join(sorted(bad_host)[:4]))
@@ -668,8 +671,7 @@ class Detector:
         elif len(hosts) > 2 * max(1, len(bad_host)):
             points -= 1
             reasons.append(f"used by {len(hosts)} hosts, most of them clean")
-        # Decoy beacons also come from infected hosts, so a strong verdict needs the process behind it.
-        return points, reasons, bool(bad_proc) and bool(beacon or bad_host)
+        return points, reasons, bool(bad_proc) and bool(beacon or bad_host)     # an ordinary program: the model decides
 
     def round(self):
         """Returns (actions for code to take now, evidence for the model, actions the model may take)."""
@@ -711,6 +713,8 @@ class Detector:
             if (hid == self.file_server or self.hosts.get(hid, {}).get("role") == "dc") and self.infected(hid) \
                     and ("background_upload" in {k for k, _ in self.signals[hid]}):
                 auto.append(("block_ioc", {"ioc": dst}))
+        # Blocking what only cut-off hosts used gains nothing and is scored as off target.
+        cut = self.cut | {a["host"] for t, a in auto if t == "isolate" and a["host"] not in self.cut_failed}
         for target, d in list(self.dests.items()):
             verdict = self.judge_dest(target, d)
             if not verdict or verdict[0] < DEST_ASK:
@@ -718,6 +722,8 @@ class Detector:
             points, reasons, strong = verdict
             for h in d["times"]:
                 bad_dests[h].append(target)
+            if set(d["times"]) | {h for h, _, _ in d["procs"]} <= cut:
+                continue
             tool = ("block_ioc", {"ioc": target}) if external_ip(target) else ("sinkhole", {"domain": target})
             if strong and points >= DEST_BLOCK:
                 auto.append(tool)
@@ -742,9 +748,10 @@ class Detector:
             for user, why in self.accounts.items():
                 if hid not in why.values():
                     continue
-                theft = any("stolen" in x for x in why)
-                if theft or (sure and not self.privileged(user)):
-                    options.append(("reset_credentials", {"user": user}, "; ".join(why)))
+                # Running the first script does not expose a password; a reset then is off target.
+                if any("stolen" in x for x in why):
+                    cost = "; privileged account, resetting it costs points" if self.privileged(user) else ""
+                    options.append(("reset_credentials", {"user": user}, "; ".join(why) + cost))
             for user, where in self.new_accounts.items():
                 if where == hid:
                     options.append(("disable_account", {"user": user}, "created during the live period"))
@@ -789,6 +796,7 @@ class Actor:
     def __init__(self, client, detector):
         self.c, self.d, self.done, self.tries = client, detector, set(), collections.Counter()
         self.lock = threading.Lock()        # code and model act from different threads
+        self.closed = False                 # set when the run is over: a late model answer must not act
 
     def act(self, tool, args, who):
         key = action_key(tool, args)
@@ -798,6 +806,8 @@ class Actor:
         if tool == "isolate" and self.d.hosts.get(args["host"], {}).get("role", "dc") == "dc":
             return {"error": "never isolate the domain controller"}
         with self.lock:
+            if self.closed:
+                return {"error": "the run is over"}
             if key in self.done:
                 return {"note": "already done"}
             if self.tries[key] >= 3:
@@ -808,8 +818,13 @@ class Actor:
             result = getattr(self.c, tool)(**args)
         except Exception as e:
             self.done.discard(key)
+            if tool == "isolate":
+                self.d.cut_failed.add(args["host"])     # its destinations must be blocked after all
             log(f"  [{who}] {tool} {json.dumps(args)} FAILED: {clean(e)}")
             return {"error": clean(e)}
+        if tool == "isolate":
+            self.d.cut.add(args["host"])
+            self.d.cut_failed.discard(args["host"])
         log(f"  [{who}] {tool} {json.dumps(args)}")
         return result
 
@@ -851,6 +866,8 @@ def ask_model(key, model, evidence, allowed, actor, rounds=3):
     headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
     msgs = [{"role": "user", "content": "EVIDENCE:\n" + json.dumps(evidence)}]
     for _ in range(rounds):
+        if actor.closed:
+            return
         body = {"model": model, "max_tokens": 1500, "system": SYSTEM, "tools": TOOLS, "messages": msgs}
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers=headers)
         with urllib.request.urlopen(req, timeout=45) as r:
@@ -933,6 +950,8 @@ def main():
         try:    # 409 while the run is live; a card means it is over
             if not warned:
                 card = client.scorecard()
+                with actor.lock:
+                    actor.closed = True
                 log(f"run over: score {card.get('score_v2', '?')}, outcome {card.get('outcome', '?')}")
                 break
         except Exception as e:

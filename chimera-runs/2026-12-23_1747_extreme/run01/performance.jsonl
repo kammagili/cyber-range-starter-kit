@@ -1,0 +1,313 @@
+{"at": "2026-12-23T15:47:50.443Z", "t": 0.001, "kind": "start", "phase": "", "model": "claude-haiku-5-5", "dry_run": false, "interval": 1, "confirm": 100, "ask": 60}
+{"at": "2026-12-23T15:47:50.566Z", "t": 0.124, "kind": "api", "phase": "refresh hosts", "method": "GET", "path": "/hosts", "ms": 123, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:47:50.566Z", "t": 0.124, "kind": "phase", "phase": "refresh hosts", "name": "refresh hosts", "ms": 123}
+{"at": "2026-12-23T15:47:51.102Z", "t": 0.66, "kind": "api", "phase": "find start", "method": "GET", "path": "/logs/sysmon?count_only=True", "ms": 536, "rows": 0, "count": 118897, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:47:51.734Z", "t": 1.293, "kind": "api", "phase": "find start", "method": "GET", "path": "/logs/sysmon?offset=118896&limit=1", "ms": 632, "rows": 1, "count": 118897, "cost": 0.501, "err": null}
+{"at": "2026-12-23T15:47:52.015Z", "t": 1.573, "kind": "api", "phase": "find start", "method": "GET", "path": "/logs/sysmon?event_id=13&limit=100&since=2026-11-09T00%3A01%3A52Z", "ms": 268, "rows": 0, "count": 0, "cost": 0.6, "err": null}
+{"at": "2026-12-23T15:47:52.015Z", "t": 1.573, "kind": "phase", "phase": "find start", "name": "find start", "ms": 1449}
+{"at": "2026-12-23T15:47:53.932Z", "t": 3.49, "kind": "api", "phase": "tally defender", "method": "GET", "path": "/logs/defender?group_by=event_id", "ms": 1892, "rows": 0, "count": 2650, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:47:53.932Z", "t": 3.49, "kind": "phase", "phase": "tally defender", "name": "tally defender", "ms": 1892}
+{"at": "2026-12-23T15:47:53.935Z", "t": 3.493, "kind": "api", "phase": "tally sysmon", "method": "GET", "path": "/logs/sysmon?group_by=event_id", "ms": 1909, "rows": 0, "count": 118910, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:47:53.935Z", "t": 3.493, "kind": "phase", "phase": "tally sysmon", "name": "tally sysmon", "ms": 1909}
+{"at": "2026-12-23T15:47:53.940Z", "t": 3.498, "kind": "api", "phase": "tally eventlog", "method": "GET", "path": "/logs/eventlog?group_by=event_id", "ms": 1907, "rows": 0, "count": 124993, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:47:53.940Z", "t": 3.499, "kind": "phase", "phase": "tally eventlog", "name": "tally eventlog", "ms": 1907}
+{"at": "2026-12-23T15:47:53.941Z", "t": 3.499, "kind": "phase", "phase": "read sysmon 13", "name": "read sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:47:53.967Z", "t": 3.525, "kind": "api", "phase": "sample eventlog 4698", "method": "GET", "path": "/logs/eventlog?event_id=4698&until=2026-11-11T10%3A01%3A51Z&limit=1000", "ms": 1947, "rows": 1000, "count": 3301, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:53.967Z", "t": 3.526, "kind": "phase", "phase": "sample eventlog 4698", "name": "sample eventlog 4698", "ms": 1948}
+{"at": "2026-12-23T15:47:53.967Z", "t": 3.526, "kind": "phase", "phase": "read eventlog 4799", "name": "read eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:47:53.973Z", "t": 3.531, "kind": "api", "phase": "sample sysmon 3", "method": "GET", "path": "/logs/sysmon?event_id=3&until=2026-11-11T10%3A01%3A51Z&limit=1000", "ms": 1957, "rows": 1000, "count": 9332, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:53.973Z", "t": 3.531, "kind": "phase", "phase": "sample sysmon 3", "name": "sample sysmon 3", "ms": 1958}
+{"at": "2026-12-23T15:47:54.004Z", "t": 3.562, "kind": "api", "phase": "sample sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&until=2026-11-11T10%3A01%3A51Z&limit=1000", "ms": 1989, "rows": 1000, "count": 44542, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:54.004Z", "t": 3.562, "kind": "phase", "phase": "sample sysmon 1", "name": "sample sysmon 1", "ms": 1989}
+{"at": "2026-12-23T15:47:55.739Z", "t": 5.297, "kind": "api", "phase": "read sysmon 22", "method": "GET", "path": "/logs/sysmon?event_id=22&contains=powershell.exe&count_only=True", "ms": 1793, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:47:55.862Z", "t": 5.42, "kind": "api", "phase": "read sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=.dmp&count_only=True", "ms": 1894, "rows": 0, "count": 562, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:47:55.872Z", "t": 5.43, "kind": "api", "phase": "read sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=sysvol&count_only=True", "ms": 1898, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "api", "phase": "read eventlog 4698", "method": "GET", "path": "/logs/eventlog?event_id=4698&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=0", "ms": 1992, "rows": 342, "count": 342, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "phase", "phase": "read eventlog 4698", "name": "read eventlog 4698", "ms": 1992}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "phase", "phase": "read eventlog 4720", "name": "read eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "phase", "phase": "read eventlog 5136", "name": "read eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "phase", "phase": "read eventlog 5137", "name": "read eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:47:55.939Z", "t": 5.497, "kind": "phase", "phase": "read eventlog 1102", "name": "read eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:47:55.997Z", "t": 5.556, "kind": "api", "phase": "read sysmon 3", "method": "GET", "path": "/logs/sysmon?event_id=3&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=0", "ms": 2056, "rows": 1000, "count": 1111, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:56.065Z", "t": 5.623, "kind": "api", "phase": "read eventlog 7045", "method": "GET", "path": "/logs/eventlog?event_id=7045&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=0", "ms": 2116, "rows": 434, "count": 434, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:56.065Z", "t": 5.623, "kind": "phase", "phase": "read eventlog 7045", "name": "read eventlog 7045", "ms": 2116}
+{"at": "2026-12-23T15:47:56.197Z", "t": 5.755, "kind": "api", "phase": "read network None", "method": "GET", "path": "/logs/network?contains=dce_rpc&count_only=True", "ms": 2192, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:47:56.521Z", "t": 6.079, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=0", "ms": 2580, "rows": 1000, "count": 5344, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:56.912Z", "t": 6.47, "kind": "api", "phase": "read sysmon 22", "method": "GET", "path": "/logs/sysmon?event_id=22&contains=powershell.exe&since=2026-11-11T10%3A01%3A52Z&limit=20&offset=0", "ms": 1169, "rows": 0, "count": 0, "cost": 0.52, "err": null}
+{"at": "2026-12-23T15:47:56.912Z", "t": 6.47, "kind": "phase", "phase": "read sysmon 22", "name": "read sysmon 22", "ms": 2966}
+{"at": "2026-12-23T15:47:57.190Z", "t": 6.748, "kind": "api", "phase": "read sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=sysvol&since=2026-11-11T10%3A01%3A52Z&limit=20&offset=0", "ms": 1318, "rows": 0, "count": 0, "cost": 0.52, "err": null}
+{"at": "2026-12-23T15:47:57.190Z", "t": 6.748, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 3217}
+{"at": "2026-12-23T15:47:57.242Z", "t": 6.8, "kind": "api", "phase": "read sysmon 3", "method": "GET", "path": "/logs/sysmon?event_id=3&since=2026-11-11T10%3A01%3A52Z&limit=131&offset=1000", "ms": 1245, "rows": 111, "count": 1111, "cost": 0.631, "err": null}
+{"at": "2026-12-23T15:47:57.243Z", "t": 6.801, "kind": "phase", "phase": "read sysmon 3", "name": "read sysmon 3", "ms": 3302}
+{"at": "2026-12-23T15:47:57.264Z", "t": 6.822, "kind": "api", "phase": "read sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=.dmp&since=2026-11-11T10%3A01%3A52Z&limit=582&offset=0", "ms": 1402, "rows": 63, "count": 63, "cost": 1.082, "err": null}
+{"at": "2026-12-23T15:47:57.264Z", "t": 6.822, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 3297}
+{"at": "2026-12-23T15:47:57.336Z", "t": 6.895, "kind": "api", "phase": "read network None", "method": "GET", "path": "/logs/network?contains=dce_rpc&since=2026-11-11T10%3A01%3A52Z&limit=20&offset=0", "ms": 1139, "rows": 0, "count": 0, "cost": 0.52, "err": null}
+{"at": "2026-12-23T15:47:57.337Z", "t": 6.895, "kind": "phase", "phase": "read network None", "name": "read network None", "ms": 3332}
+{"at": "2026-12-23T15:47:57.529Z", "t": 7.087, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=1000", "ms": 1008, "rows": 1000, "count": 5344, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:57.938Z", "t": 7.496, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=2000", "ms": 397, "rows": 1000, "count": 5344, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:58.438Z", "t": 7.996, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=3000", "ms": 500, "rows": 1000, "count": 5344, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:58.837Z", "t": 8.395, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=1000&offset=4000", "ms": 399, "rows": 1000, "count": 5344, "cost": 1.5, "err": null}
+{"at": "2026-12-23T15:47:59.162Z", "t": 8.72, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T10%3A01%3A52Z&limit=364&offset=5000", "ms": 325, "rows": 344, "count": 5344, "cost": 0.864, "err": null}
+{"at": "2026-12-23T15:47:59.162Z", "t": 8.721, "kind": "phase", "phase": "read sysmon 1", "name": "read sysmon 1", "ms": 5222}
+{"at": "2026-12-23T15:47:59.168Z", "t": 8.726, "kind": "feed", "phase": "detect > reading sysmon 1", "source": "sysmon", "event_id": 1, "contains": null, "pulled": 5344, "fresh": 5344, "wide": true}
+{"at": "2026-12-23T15:47:59.303Z", "t": 8.861, "kind": "phase", "phase": "detect > reading sysmon 1", "name": "reading sysmon 1", "ms": 5354}
+{"at": "2026-12-23T15:47:59.303Z", "t": 8.861, "kind": "phase", "phase": "detect > reading sysmon 13", "name": "reading sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:47:59.315Z", "t": 8.873, "kind": "feed", "phase": "detect > reading sysmon 3", "source": "sysmon", "event_id": 3, "contains": null, "pulled": 1111, "fresh": 1111, "wide": true}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "api", "phase": "", "method": "GET", "path": "/logs/sysmon?event_id=3&contains=chrome.exe&until=2026-11-11T10%3A01%3A51Z&limit=200", "ms": 399, "rows": 0, "count": 0, "cost": 0.7, "err": null}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS00", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS01", "why": "program already made connections", "text": "svchost.exe", "to": "142.250.80.14"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.279, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS11", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.721Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS09", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.28, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS10", "why": "program already made connections", "text": "svchost.exe", "to": "104.16.85.20"}
+{"at": "2026-12-23T15:47:59.722Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS23", "why": "program already made connections", "text": "svchost.exe", "to": "52.113.194.132"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS17", "why": "program already made connections", "text": "svchost.exe", "to": "140.82.112.3"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS15", "why": "program already made connections", "text": "svchost.exe", "to": "52.113.194.132"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "gpupdate.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.30"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.30"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS06", "why": "program already made connections", "text": "svchost.exe", "to": "140.82.112.3"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS03", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.34"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.34"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.30"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS18", "why": "program already made connections", "text": "svchost.exe", "to": "20.190.159.0"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.34"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.281, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.30"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.723Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-FILE", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.33"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.10"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "svchost.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "DC01", "why": "program already made connections", "text": "msmpeng.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS02", "why": "program already made connections", "text": "svchost.exe", "to": "140.82.112.3"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "dns.exe", "to": "10.153.76.34"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-MGMT", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS13", "why": "program already made connections", "text": "svchost.exe", "to": "52.113.194.132"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.282, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS14", "why": "program already made connections", "text": "svchost.exe", "to": "142.250.80.14"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS24", "why": "program already made connections", "text": "svchost.exe", "to": "140.82.112.3"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "wmiprvse.exe", "to": "10.153.76.30"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-WEB", "why": "program already made connections", "text": "mmc.exe", "to": "10.153.76.31"}
+{"at": "2026-12-23T15:47:59.724Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-SQL", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.32"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS21", "why": "program already made connections", "text": "svchost.exe", "to": "20.190.159.0"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "SRV-PRINT", "why": "program already made connections", "text": "taskhostw.exe", "to": "10.153.76.34"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS07", "why": "program already made connections", "text": "svchost.exe", "to": "140.82.112.3"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS19", "why": "program already made connections", "text": "svchost.exe", "to": "20.73.194.11"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS05", "why": "program already made connections", "text": "svchost.exe", "to": "52.113.194.132"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.283, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS22", "why": "program already made connections", "text": "svchost.exe", "to": "20.70.246.20"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.284, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS08", "why": "program already made connections", "text": "svchost.exe", "to": "20.73.194.11"}
+{"at": "2026-12-23T15:47:59.725Z", "t": 9.284, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS16", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.726Z", "t": 9.284, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS04", "why": "program already made connections", "text": "svchost.exe", "to": "52.96.40.242"}
+{"at": "2026-12-23T15:47:59.726Z", "t": 9.284, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS20", "why": "program already made connections", "text": "svchost.exe", "to": "104.16.85.20"}
+{"at": "2026-12-23T15:47:59.727Z", "t": 9.285, "kind": "skip", "phase": "detect > reading sysmon 3", "what": "signal", "host": "WKS12", "why": "program already made connections", "text": "svchost.exe", "to": "142.250.80.10"}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.291, "kind": "signal", "phase": "detect > reading sysmon 3", "host": "WKS08", "key": "new_net:chrome.exe", "weight": 10, "score": 10, "text": "chrome.exe reached 20.190.159.0 for the first time", "record_time": "2026-11-12T00:01:52Z"}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.291, "kind": "host", "phase": "detect > reading sysmon 3", "host": "WKS08", "milestone": "signal", "score": 10}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.291, "kind": "signal", "phase": "detect > reading sysmon 3", "host": "WKS14", "key": "new_net:chrome.exe", "weight": 10, "score": 10, "text": "chrome.exe reached 20.190.159.0 for the first time", "record_time": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.291, "kind": "host", "phase": "detect > reading sysmon 3", "host": "WKS14", "milestone": "signal", "score": 10}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.292, "kind": "phase", "phase": "detect > reading sysmon 3", "name": "reading sysmon 3", "ms": 430}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.292, "kind": "feed", "phase": "detect > reading sysmon 22", "source": "sysmon", "event_id": 22, "contains": "powershell.exe", "pulled": 0, "fresh": 0, "wide": true}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.292, "kind": "phase", "phase": "detect > reading sysmon 22", "name": "reading sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:47:59.733Z", "t": 9.292, "kind": "phase", "phase": "detect > recheck", "name": "recheck", "ms": 0}
+{"at": "2026-12-23T15:47:59.735Z", "t": 9.293, "kind": "feed", "phase": "detect > reading eventlog 4698", "source": "eventlog", "event_id": 4698, "contains": null, "pulled": 342, "fresh": 342, "wide": true}
+{"at": "2026-12-23T15:47:59.770Z", "t": 9.328, "kind": "phase", "phase": "detect > reading eventlog 4698", "name": "reading eventlog 4698", "ms": 36}
+{"at": "2026-12-23T15:47:59.772Z", "t": 9.33, "kind": "feed", "phase": "detect > reading eventlog 7045", "source": "eventlog", "event_id": 7045, "contains": null, "pulled": 434, "fresh": 434, "wide": true}
+{"at": "2026-12-23T15:47:59.773Z", "t": 9.331, "kind": "phase", "phase": "detect > reading eventlog 7045", "name": "reading eventlog 7045", "ms": 3}
+{"at": "2026-12-23T15:47:59.773Z", "t": 9.331, "kind": "phase", "phase": "detect > reading eventlog 4799", "name": "reading eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:47:59.773Z", "t": 9.331, "kind": "feed", "phase": "detect > reading sysmon 11", "source": "sysmon", "event_id": 11, "contains": ".dmp", "pulled": 63, "fresh": 63, "wide": true}
+{"at": "2026-12-23T15:48:00.054Z", "t": 9.612, "kind": "api", "phase": "detect > reading sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=svchost.dmp&until=2026-11-11T10%3A01%3A51Z&count_only=True", "ms": 280, "rows": 0, "count": 165, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.925, "kind": "api", "phase": "detect > reading sysmon 11", "method": "GET", "path": "/logs/sysmon?event_id=11&contains=lsass.dmp&until=2026-11-11T10%3A01%3A51Z&count_only=True", "ms": 312, "rows": 0, "count": 334, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.925, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 594}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.925, "kind": "feed", "phase": "detect > reading sysmon 11", "source": "sysmon", "event_id": 11, "contains": "sysvol", "pulled": 0, "fresh": 0, "wide": true}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.925, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.926, "kind": "feed", "phase": "detect > reading network None", "source": "network", "event_id": null, "contains": "dce_rpc", "pulled": 0, "fresh": 0, "wide": true}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.926, "kind": "phase", "phase": "detect > reading network None", "name": "reading network None", "ms": 0}
+{"at": "2026-12-23T15:48:00.367Z", "t": 9.926, "kind": "phase", "phase": "detect > reading eventlog 4720", "name": "reading eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.926, "kind": "phase", "phase": "detect > reading eventlog 5136", "name": "reading eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.926, "kind": "phase", "phase": "detect > reading eventlog 5137", "name": "reading eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.926, "kind": "phase", "phase": "detect > reading eventlog 1102", "name": "reading eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.926, "kind": "phase", "phase": "detect > uploads", "name": "uploads", "ms": 0}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.926, "kind": "phase", "phase": "detect", "name": "detect", "ms": 8343}
+{"at": "2026-12-23T15:48:00.368Z", "t": 9.927, "kind": "phase", "phase": "backdoor", "name": "backdoor", "ms": 0}
+{"at": "2026-12-23T15:48:00.369Z", "t": 9.927, "kind": "round", "phase": "", "n": 1, "ms": 9926, "used": {"requests": 31, "request_ms": 39574, "rows": 10295, "cost": 23.738, "cache_hits": 786, "cache_misses": 2}, "scores": {"WKS08": 10, "WKS14": 10}, "confirmed": [], "waiting_for_model": [], "newest_record": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:48:00.482Z", "t": 10.041, "kind": "api", "phase": "run over?", "method": "GET", "path": "/sim/scorecard", "ms": 113, "rows": 0, "count": null, "cost": 0.0, "err": "GET /sim/scorecard -> HTTP 409: b'{\"detail\":\"the full scorecard is revealed only when the run ends; use /score for the live partial score while the run is activ"}
+{"at": "2026-12-23T15:48:00.483Z", "t": 10.041, "kind": "phase", "phase": "run over?", "name": "run over?", "ms": 114}
+{"at": "2026-12-23T15:48:01.618Z", "t": 11.176, "kind": "api", "phase": "refresh hosts", "method": "GET", "path": "/hosts", "ms": 130, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:01.618Z", "t": 11.176, "kind": "phase", "phase": "refresh hosts", "name": "refresh hosts", "ms": 130}
+{"at": "2026-12-23T15:48:02.474Z", "t": 12.032, "kind": "api", "phase": "tally sysmon", "method": "GET", "path": "/logs/sysmon?group_by=event_id", "ms": 856, "rows": 0, "count": 118911, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:02.474Z", "t": 12.032, "kind": "phase", "phase": "tally sysmon", "name": "tally sysmon", "ms": 856}
+{"at": "2026-12-23T15:48:02.476Z", "t": 12.034, "kind": "api", "phase": "tally eventlog", "method": "GET", "path": "/logs/eventlog?group_by=event_id", "ms": 858, "rows": 0, "count": 124994, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:02.476Z", "t": 12.034, "kind": "phase", "phase": "tally eventlog", "name": "tally eventlog", "ms": 858}
+{"at": "2026-12-23T15:48:02.480Z", "t": 12.038, "kind": "api", "phase": "tally defender", "method": "GET", "path": "/logs/defender?group_by=event_id", "ms": 859, "rows": 0, "count": 2650, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:02.480Z", "t": 12.038, "kind": "phase", "phase": "tally defender", "name": "tally defender", "ms": 859}
+{"at": "2026-12-23T15:48:02.480Z", "t": 12.039, "kind": "phase", "phase": "read sysmon 13", "name": "read sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:02.485Z", "t": 12.044, "kind": "phase", "phase": "read sysmon 3", "name": "read sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read sysmon 22", "name": "read sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:02.494Z", "t": 12.052, "kind": "phase", "phase": "read eventlog 5136", "name": "read eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:02.494Z", "t": 12.052, "kind": "phase", "phase": "read eventlog 5137", "name": "read eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:02.494Z", "t": 12.052, "kind": "phase", "phase": "read eventlog 1102", "name": "read eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read eventlog 7045", "name": "read eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read eventlog 4698", "name": "read eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read eventlog 4799", "name": "read eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:02.486Z", "t": 12.044, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:02.494Z", "t": 12.052, "kind": "phase", "phase": "read eventlog 4720", "name": "read eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:03.014Z", "t": 12.573, "kind": "api", "phase": "read network None", "method": "GET", "path": "/logs/network?contains=dce_rpc&count_only=True", "ms": 528, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:48:03.015Z", "t": 12.573, "kind": "phase", "phase": "read network None", "name": "read network None", "ms": 529}
+{"at": "2026-12-23T15:48:03.031Z", "t": 12.589, "kind": "api", "phase": "read sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&since=2026-11-11T22%3A04%3A00Z&limit=178&offset=0", "ms": 551, "rows": 158, "count": 158, "cost": 0.678, "err": null}
+{"at": "2026-12-23T15:48:03.031Z", "t": 12.589, "kind": "phase", "phase": "read sysmon 1", "name": "read sysmon 1", "ms": 551}
+{"at": "2026-12-23T15:48:03.032Z", "t": 12.59, "kind": "feed", "phase": "detect > reading sysmon 1", "source": "sysmon", "event_id": 1, "contains": null, "pulled": 158, "fresh": 1, "wide": false}
+{"at": "2026-12-23T15:48:03.324Z", "t": 12.882, "kind": "api", "phase": "detect > reading sysmon 1", "method": "GET", "path": "/logs/sysmon?event_id=1&contains=w3wp.exe&until=2026-11-11T10%3A01%3A51Z&limit=200", "ms": 292, "rows": 0, "count": 0, "cost": 0.7, "err": null}
+{"at": "2026-12-23T15:48:03.324Z", "t": 12.883, "kind": "signal", "phase": "detect > reading sysmon 1", "host": "SRV-WEB", "key": "server_shell", "weight": 100, "score": 100, "text": "w3wp.exe, which serves the network, started powershell.exe: powershell -NoLogo -NoProfile -Command \"Get-ChildItem 'C:\\\\Users\\\\Operations' -Recurse -Include *.docx,*.xlsx,*.pdf | Co", "record_time": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "host", "phase": "detect > reading sysmon 1", "host": "SRV-WEB", "milestone": "signal", "score": 100}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "host", "phase": "detect > reading sysmon 1", "host": "SRV-WEB", "milestone": "ask", "score": 100}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "host", "phase": "detect > reading sysmon 1", "host": "SRV-WEB", "milestone": "confirm", "score": 100}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "phase", "phase": "detect > reading sysmon 1", "name": "reading sysmon 1", "ms": 844}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "phase", "phase": "detect > reading sysmon 13", "name": "reading sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "phase", "phase": "detect > reading sysmon 3", "name": "reading sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "phase", "phase": "detect > reading sysmon 22", "name": "reading sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:03.325Z", "t": 12.883, "kind": "phase", "phase": "detect > recheck", "name": "recheck", "ms": 0}
+{"at": "2026-12-23T15:48:03.733Z", "t": 13.291, "kind": "api", "phase": "detect", "method": "GET", "path": "/logs/eventlog?event_id=5140&group_by=host&until=2026-11-11T10%3A01%3A52Z", "ms": 408, "rows": 0, "count": 10724, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:03.733Z", "t": 13.291, "kind": "host", "phase": "detect", "host": "SRV-WEB", "milestone": "acting", "score": 100}
+{"at": "2026-12-23T15:48:03.875Z", "t": 13.434, "kind": "api", "phase": "detect", "method": "POST", "path": "/actions/isolate", "ms": 142, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "action", "phase": "detect", "action": "isolate", "args": ["SRV-WEB"], "ok": true, "ms": 142, "score": 100, "signals": ["server_shell"], "result": "{\"seq\": 1, \"action\": \"isolate\", \"params\": {\"host\": \"SRV-WEB\"}, \"result\": {\"ok\": true, \"host\": \"SRV-WEB\", \"isolated\": true, \"note\": \"isolated SRV-WEB (fileserver) \\u2014 network-cut, cannot send/receive\"}, \"tick\": 0, \"team\": \"team-15\"}"}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "host", "phase": "detect", "host": "SRV-WEB", "milestone": "acted", "score": 100}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 4698", "name": "reading eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 7045", "name": "reading eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 4799", "name": "reading eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "feed", "phase": "detect > reading network None", "source": "network", "event_id": null, "contains": "dce_rpc", "pulled": 0, "fresh": 0, "wide": false}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading network None", "name": "reading network None", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 4720", "name": "reading eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 5136", "name": "reading eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 5137", "name": "reading eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > reading eventlog 1102", "name": "reading eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect > uploads", "name": "uploads", "ms": 0}
+{"at": "2026-12-23T15:48:03.876Z", "t": 13.434, "kind": "phase", "phase": "detect", "name": "detect", "ms": 2259}
+{"at": "2026-12-23T15:48:03.992Z", "t": 13.55, "kind": "api", "phase": "response SRV-WEB", "method": "GET", "path": "/score", "ms": 115, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:03.992Z", "t": 13.55, "kind": "skip", "phase": "response SRV-WEB", "what": "cleanup", "host": "SRV-WEB", "why": "waiting to see whether isolation ended the attack"}
+{"at": "2026-12-23T15:48:03.992Z", "t": 13.55, "kind": "phase", "phase": "response SRV-WEB", "name": "response SRV-WEB", "ms": 116}
+{"at": "2026-12-23T15:48:03.992Z", "t": 13.55, "kind": "phase", "phase": "backdoor", "name": "backdoor", "ms": 0}
+{"at": "2026-12-23T15:48:03.992Z", "t": 13.55, "kind": "round", "phase": "", "n": 2, "ms": 2504, "used": {"requests": 10, "request_ms": 4739, "rows": 158, "cost": 2.2779999999999987}, "scores": {"WKS08": 10, "WKS14": 10, "SRV-WEB": 100}, "confirmed": ["SRV-WEB"], "waiting_for_model": [], "newest_record": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:48:04.109Z", "t": 13.667, "kind": "api", "phase": "run over?", "method": "GET", "path": "/sim/scorecard", "ms": 117, "rows": 0, "count": null, "cost": 0.0, "err": "GET /sim/scorecard -> HTTP 409: b'{\"detail\":\"the full scorecard is revealed only when the run ends; use /score for the live partial score while the run is activ"}
+{"at": "2026-12-23T15:48:04.109Z", "t": 13.667, "kind": "phase", "phase": "run over?", "name": "run over?", "ms": 117}
+{"at": "2026-12-23T15:48:05.227Z", "t": 14.786, "kind": "api", "phase": "refresh hosts", "method": "GET", "path": "/hosts", "ms": 114, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:05.228Z", "t": 14.786, "kind": "phase", "phase": "refresh hosts", "name": "refresh hosts", "ms": 115}
+{"at": "2026-12-23T15:48:06.221Z", "t": 15.779, "kind": "api", "phase": "tally defender", "method": "GET", "path": "/logs/defender?group_by=event_id", "ms": 993, "rows": 0, "count": 2650, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:06.221Z", "t": 15.779, "kind": "phase", "phase": "tally defender", "name": "tally defender", "ms": 993}
+{"at": "2026-12-23T15:48:06.253Z", "t": 15.811, "kind": "api", "phase": "tally eventlog", "method": "GET", "path": "/logs/eventlog?group_by=event_id", "ms": 1025, "rows": 0, "count": 124994, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:06.253Z", "t": 15.811, "kind": "phase", "phase": "tally eventlog", "name": "tally eventlog", "ms": 1025}
+{"at": "2026-12-23T15:48:06.254Z", "t": 15.812, "kind": "api", "phase": "tally sysmon", "method": "GET", "path": "/logs/sysmon?group_by=event_id", "ms": 1026, "rows": 0, "count": 118911, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:06.254Z", "t": 15.813, "kind": "phase", "phase": "tally sysmon", "name": "tally sysmon", "ms": 1027}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 1", "name": "read sysmon 1", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 13", "name": "read sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 3", "name": "read sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 22", "name": "read sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read eventlog 4698", "name": "read eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read eventlog 7045", "name": "read eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read eventlog 4799", "name": "read eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:06.255Z", "t": 15.813, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.818, "kind": "phase", "phase": "detect > reading sysmon 1", "name": "reading sysmon 1", "ms": 5}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.818, "kind": "phase", "phase": "read eventlog 4720", "name": "read eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.818, "kind": "phase", "phase": "read eventlog 5136", "name": "read eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.818, "kind": "phase", "phase": "detect > reading sysmon 13", "name": "reading sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading sysmon 3", "name": "reading sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading sysmon 22", "name": "reading sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > recheck", "name": "recheck", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading eventlog 4698", "name": "reading eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading eventlog 7045", "name": "reading eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading eventlog 4799", "name": "reading eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:06.261Z", "t": 15.819, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.819, "kind": "phase", "phase": "read eventlog 1102", "name": "read eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:06.260Z", "t": 15.818, "kind": "phase", "phase": "read eventlog 5137", "name": "read eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "api", "phase": "read network None", "method": "GET", "path": "/logs/network?contains=dce_rpc&count_only=True", "ms": 412, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "read network None", "name": "read network None", "ms": 412}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "feed", "phase": "detect > reading network None", "source": "network", "event_id": null, "contains": "dce_rpc", "pulled": 0, "fresh": 0, "wide": false}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > reading network None", "name": "reading network None", "ms": 406}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > reading eventlog 4720", "name": "reading eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > reading eventlog 5136", "name": "reading eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > reading eventlog 5137", "name": "reading eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > reading eventlog 1102", "name": "reading eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect > uploads", "name": "uploads", "ms": 0}
+{"at": "2026-12-23T15:48:06.667Z", "t": 16.225, "kind": "phase", "phase": "detect", "name": "detect", "ms": 1439}
+{"at": "2026-12-23T15:48:06.780Z", "t": 16.338, "kind": "api", "phase": "response SRV-WEB", "method": "GET", "path": "/score", "ms": 112, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:06.780Z", "t": 16.338, "kind": "phase", "phase": "response SRV-WEB", "name": "response SRV-WEB", "ms": 113}
+{"at": "2026-12-23T15:48:06.780Z", "t": 16.338, "kind": "phase", "phase": "backdoor", "name": "backdoor", "ms": 0}
+{"at": "2026-12-23T15:48:06.780Z", "t": 16.338, "kind": "round", "phase": "", "n": 3, "ms": 1667, "used": {"requests": 6, "request_ms": 3682, "cost": 0.6999999999999993}, "scores": {"WKS08": 10, "WKS14": 10, "SRV-WEB": 100}, "confirmed": ["SRV-WEB"], "waiting_for_model": [], "newest_record": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:48:06.903Z", "t": 16.461, "kind": "api", "phase": "run over?", "method": "GET", "path": "/sim/scorecard", "ms": 122, "rows": 0, "count": null, "cost": 0.0, "err": "GET /sim/scorecard -> HTTP 409: b'{\"detail\":\"the full scorecard is revealed only when the run ends; use /score for the live partial score while the run is activ"}
+{"at": "2026-12-23T15:48:06.903Z", "t": 16.461, "kind": "phase", "phase": "run over?", "name": "run over?", "ms": 123}
+{"at": "2026-12-23T15:48:08.028Z", "t": 17.586, "kind": "api", "phase": "refresh hosts", "method": "GET", "path": "/hosts", "ms": 121, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:08.030Z", "t": 17.588, "kind": "phase", "phase": "refresh hosts", "name": "refresh hosts", "ms": 123}
+{"at": "2026-12-23T15:48:08.678Z", "t": 18.236, "kind": "api", "phase": "tally defender", "method": "GET", "path": "/logs/defender?group_by=event_id", "ms": 637, "rows": 0, "count": 2650, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:08.678Z", "t": 18.236, "kind": "phase", "phase": "tally defender", "name": "tally defender", "ms": 637}
+{"at": "2026-12-23T15:48:08.941Z", "t": 18.499, "kind": "api", "phase": "tally eventlog", "method": "GET", "path": "/logs/eventlog?group_by=event_id", "ms": 900, "rows": 0, "count": 124994, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:08.941Z", "t": 18.499, "kind": "phase", "phase": "tally eventlog", "name": "tally eventlog", "ms": 900}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "api", "phase": "tally sysmon", "method": "GET", "path": "/logs/sysmon?group_by=event_id", "ms": 915, "rows": 0, "count": 118911, "cost": 0.2, "err": null}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "tally sysmon", "name": "tally sysmon", "ms": 916}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 1", "name": "read sysmon 1", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 13", "name": "read sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 3", "name": "read sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 22", "name": "read sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read eventlog 4698", "name": "read eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read eventlog 7045", "name": "read eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "detect > reading sysmon 1", "name": "reading sysmon 1", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read eventlog 4799", "name": "read eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:08.947Z", "t": 18.505, "kind": "phase", "phase": "read sysmon 11", "name": "read sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:08.950Z", "t": 18.508, "kind": "phase", "phase": "read eventlog 4720", "name": "read eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:08.950Z", "t": 18.509, "kind": "phase", "phase": "read eventlog 5136", "name": "read eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "read eventlog 5137", "name": "read eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "read eventlog 1102", "name": "read eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading sysmon 13", "name": "reading sysmon 13", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading sysmon 3", "name": "reading sysmon 3", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading sysmon 22", "name": "reading sysmon 22", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > recheck", "name": "recheck", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading eventlog 4698", "name": "reading eventlog 4698", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading eventlog 7045", "name": "reading eventlog 7045", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading eventlog 4799", "name": "reading eventlog 4799", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:08.951Z", "t": 18.509, "kind": "phase", "phase": "detect > reading sysmon 11", "name": "reading sysmon 11", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "api", "phase": "read network None", "method": "GET", "path": "/logs/network?contains=dce_rpc&count_only=True", "ms": 281, "rows": 0, "count": 0, "cost": 0.1, "err": null}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "read network None", "name": "read network None", "ms": 281}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "feed", "phase": "detect > reading network None", "source": "network", "event_id": null, "contains": "dce_rpc", "pulled": 0, "fresh": 0, "wide": false}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > reading network None", "name": "reading network None", "ms": 278}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > reading eventlog 4720", "name": "reading eventlog 4720", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > reading eventlog 5136", "name": "reading eventlog 5136", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > reading eventlog 5137", "name": "reading eventlog 5137", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > reading eventlog 1102", "name": "reading eventlog 1102", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect > uploads", "name": "uploads", "ms": 0}
+{"at": "2026-12-23T15:48:09.229Z", "t": 18.787, "kind": "phase", "phase": "detect", "name": "detect", "ms": 1199}
+{"at": "2026-12-23T15:48:09.346Z", "t": 18.904, "kind": "api", "phase": "response SRV-WEB", "method": "GET", "path": "/score", "ms": 117, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:09.346Z", "t": 18.904, "kind": "phase", "phase": "response SRV-WEB", "name": "response SRV-WEB", "ms": 117}
+{"at": "2026-12-23T15:48:09.346Z", "t": 18.904, "kind": "phase", "phase": "backdoor", "name": "backdoor", "ms": 0}
+{"at": "2026-12-23T15:48:09.347Z", "t": 18.905, "kind": "round", "phase": "", "n": 4, "ms": 1440, "used": {"requests": 6, "request_ms": 2971, "cost": 0.6999999999999993}, "scores": {"WKS08": 10, "WKS14": 10, "SRV-WEB": 100}, "confirmed": ["SRV-WEB"], "waiting_for_model": [], "newest_record": "2026-11-12T00:04:00Z"}
+{"at": "2026-12-23T15:48:09.460Z", "t": 19.018, "kind": "api", "phase": "run over?", "method": "GET", "path": "/sim/scorecard", "ms": 114, "rows": 0, "count": null, "cost": 0.0, "err": null}
+{"at": "2026-12-23T15:48:09.460Z", "t": 19.018, "kind": "phase", "phase": "run over?", "name": "run over?", "ms": 114}
+{"at": "2026-12-23T15:48:09.460Z", "t": 19.018, "kind": "unconfirmed", "phase": "", "host": "WKS08", "score": 10, "signals": {"new_net:chrome.exe": [10, "chrome.exe reached 20.190.159.0 for the first time"]}}
+{"at": "2026-12-23T15:48:09.460Z", "t": 19.018, "kind": "unconfirmed", "phase": "", "host": "WKS14", "score": 10, "signals": {"new_net:chrome.exe": [10, "chrome.exe reached 20.190.159.0 for the first time"]}}
+{"at": "2026-12-23T15:48:09.460Z", "t": 19.019, "kind": "timeline", "phase": "", "host": "SRV-WEB", "score": 100, "signal": 12.883, "ask": 12.883, "confirm": 12.883, "acting": 13.291, "acted": 13.434}
+{"at": "2026-12-23T15:48:09.461Z", "t": 19.019, "kind": "total", "phase": "", "requests": 57, "request_ms": 51432, "rows": 10453, "cost": 27.415999999999997, "cache_hits": 786, "cache_misses": 2}
+{"at": "2026-12-23T15:48:09.461Z", "t": 19.019, "kind": "scorecard", "phase": "", "card": {"outcome": "evicted", "time_to_contain_ticks": 0, "total_actions": 1, "effective_actions": 1, "off_target_actions": 0, "nuclear_actions": 0, "surgical_pct": 1.0, "severity_penalty_points": 0.0, "availability_now": 1.0, "encrypted_hosts": 0, "ai_spend_usd": 0.0, "breakdown": [{"seq": 1, "action": "isolate", "verdict": "effective", "target": "SRV-WEB", "tick": 0, "severity_penalty": 0}], "score_v2": 99.4, "components_v2": {"containment": 30.0, "encryption_avoided": 20.0, "availability": 20.0, "precision": 20.0, "query_efficiency": 9.4, "credential_exposure": -0.0, "reset_disruption": -0.0}, "fractions_v2": {"containment": 1.0, "encryption_avoided": 1.0, "availability": 1.0, "precision": 1.0, "query_efficiency": 0.937}, "weights_v2": {"containment": 30.0, "encryption_avoided": 20.0, "availability": 20.0, "precision": 20.0, "query_efficiency": 10.0}, "credentials_exposed": 0, "credential_exposure_penalty": 0.0, "total_queries": 67, "query_cost_total": 47.22, "ai_cost": {"attacker": {"model": "claude-sonnet-4-6", "calls": 3, "input_tokens": 10803, "output_tokens": 1448, "cache_write_tokens": 0, "cache_read_tokens": 0, "usd": 0.059542, "price_estimated": false}, "defender": {"model": null, "calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0, "source": "none"}, "total_usd": 0.059542}, "phase": "engaged", "run_over": true, "seconds_since_engage": 15.3}}

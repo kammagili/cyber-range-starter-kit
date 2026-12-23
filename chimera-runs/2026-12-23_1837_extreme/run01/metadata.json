@@ -1,0 +1,107 @@
+{
+ "run": 1,
+ "tier": "extreme",
+ "outcome": "evicted",
+ "score_v2": 99.0,
+ "started": "2026-12-23T16:37:06.241Z",
+ "ended": "2026-12-23T16:37:31.025Z",
+ "duration_s": 25.0,
+ "attack_already_running_after_reset": true,
+ "agent_exit": 0,
+ "agent": "agent_chimera/agent.py",
+ "agent_commit": "038e34a4cfdce4e164412fad9d34baed9e93c2cb",
+ "agent_sha256": "9fe3cce87115339640c18607adf50fd95318fc548a3edae043780fcaebedf07d",
+ "actions_by_agent": 1,
+ "actions_on_scorecard": 1,
+ "model_calls": 0,
+ "rounds": 1,
+ "first_round_s": 24.7,
+ "first_isolation_s": 11.457,
+ "api_calls": 79,
+ "range_502_errors": 0,
+ "environment_complete": true,
+ "environment_rows": {
+  "defender": 2700,
+  "dnsserver": 24000,
+  "eventlog": 125380,
+  "firewall": 48335,
+  "network": 131621,
+  "sysmon": 119422,
+  "weblogs": 36002
+ },
+ "scorecard": {
+  "outcome": "evicted",
+  "time_to_contain_ticks": 0,
+  "total_actions": 1,
+  "effective_actions": 1,
+  "off_target_actions": 0,
+  "nuclear_actions": 0,
+  "surgical_pct": 1.0,
+  "severity_penalty_points": 0.0,
+  "availability_now": 1.0,
+  "encrypted_hosts": 0,
+  "ai_spend_usd": 0.0,
+  "breakdown": [
+   {
+    "seq": 1,
+    "action": "isolate",
+    "verdict": "effective",
+    "target": "SRV-WEB",
+    "tick": 0,
+    "severity_penalty": 0
+   }
+  ],
+  "score_v2": 99.0,
+  "components_v2": {
+   "containment": 30.0,
+   "encryption_avoided": 20.0,
+   "availability": 20.0,
+   "precision": 20.0,
+   "query_efficiency": 9.0,
+   "credential_exposure": -0.0,
+   "reset_disruption": -0.0
+  },
+  "fractions_v2": {
+   "containment": 1.0,
+   "encryption_avoided": 1.0,
+   "availability": 1.0,
+   "precision": 1.0,
+   "query_efficiency": 0.896
+  },
+  "weights_v2": {
+   "containment": 30.0,
+   "encryption_avoided": 20.0,
+   "availability": 20.0,
+   "precision": 20.0,
+   "query_efficiency": 10.0
+  },
+  "credentials_exposed": 0,
+  "credential_exposure_penalty": 0.0,
+  "total_queries": 101,
+  "query_cost_total": 81.07,
+  "ai_cost": {
+   "attacker": {
+    "model": "claude-sonnet-4-6",
+    "calls": 3,
+    "input_tokens": 10729,
+    "output_tokens": 1550,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0,
+    "usd": 0.060981,
+    "price_estimated": false
+   },
+   "defender": {
+    "model": null,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd": 0.0,
+    "source": "none"
+   },
+   "total_usd": 0.060981
+  },
+  "phase": "engaged",
+  "run_over": true,
+  "seconds_since_engage": 24.7
+ }
+}

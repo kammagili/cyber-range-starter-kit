@@ -10,3 +10,4 @@ Agent: `agent_chimera/agent.py`. Logs hold each source from 12h before the newes
 | 04 | evicted | 94.7 | False | 0.0 |
 | 05 | evicted | 92.9 | False | 0.0 |
 | 06 | evicted | 90.7 | False | 0.0 |
+| 07 | evicted | 93.3 | False | 0.0 |

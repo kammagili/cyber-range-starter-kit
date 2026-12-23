@@ -1,0 +1,17 @@
+[chimera] looking back to 2026-11-11T10:05:50Z from 2026-11-12T00:05:50Z
+[chimera] signal WKS02 +10 chrome.exe reached 20.190.159.0 for the first time
+[chimera] signal WKS10 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS13 +10 chrome.exe reached 52.113.194.132 for the first time
+[chimera] signal WKS03 +10 chrome.exe reached 20.70.246.20 for the first time
+[chimera] signal WKS06 +10 chrome.exe reached 140.82.112.3 for the first time
+[chimera] signal WKS09 +10 chrome.exe reached 142.250.80.4 for the first time
+[chimera] signal WKS22 +60 startup entry 'NightlyProvisioningITSM' now runs C:\ProgramData\Microsoft\EdgeUpdate\MicrosoftEdgeUpdateService.exe
+[chimera] signal WKS22 +60 powershell.exe had never made a connection; now reached 193.42.147.248
+[chimera] signal WKS22 +20 script host powershell.exe talking to the internet
+[chimera] signal WKS22 +30 that process was started by an Office program
+[chimera] CONFIRMED WKS22 170
+[chimera] ACTION isolate WKS22
+[chimera] ACTION remove_persistence WKS22 art-4600
+[chimera] ACTION remove_persistence WKS22 art-4468
+[chimera] ACTION block_ioc 193.42.147.248
+[chimera] run over: evicted 92.9

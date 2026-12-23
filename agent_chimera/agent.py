@@ -250,6 +250,7 @@ class Agent:
         self.samples = {}                             # (feed, event id) -> pending read of old records
         self.parent = {}                              # (host, pid) -> process-creation record
         self.office_starts = defaultdict(list)        # host -> times an Office program started something
+        self.run_keys = defaultdict(list)             # host -> times a suspicious startup entry was written
         self.outside = defaultdict(list)              # host -> (time, pid, program) of new outside connections
         self.rechecked = {}                           # host -> score at which it was last re-read
         self.trouble = {}                             # host -> time in the logs of its first real signal
@@ -517,6 +518,8 @@ class Agent:
             for seen_at, conn_pid, conn_img in self.outside[host]:    # the connection was read first
                 if (conn_pid, conn_img) == (pid, img) or abs((seen_at - when).total_seconds()) <= OFFICE_WINDOW:
                     self.office_link(host, conn_img)
+            if any(abs((t - when).total_seconds()) <= OFFICE_WINDOW for t in self.run_keys[host]):
+                self.office_startup(host)
         if par in SERVERS and img in INTERPRETERS and not self.server_runs_tools(par):
             # the sign of a break-in through a website or database, and hours before the first password theft
             self.add(host, "server_shell", 100, "%s, which serves the network, started %s: %s" % (par, img, cmd[:120]))
@@ -550,6 +553,11 @@ class Agent:
         harmless Office child ever connected outside. The implant may use another process id than the one Office
         started, so being on the same machine within a minute counts too."""
         self.add(host, "office_net", 40, "%s reached the internet right after an Office program started a process" % img)
+
+    def office_startup(self, host):
+        """Together with the startup entry itself, this is enough to act on. In all ten recorded attacks through
+        Office both came in the same second; harmless weeks had no such entries at all."""
+        self.add(host, "office_startup", 40, "that startup entry was written right after an Office program started a process")
 
     def on_connection(self, r):
         host, pid, img, dst = self.hid(r["host"]), r.get("process_id"), base(r.get("image")), r["destination_ip"]
@@ -607,6 +615,10 @@ class Agent:
         if self.history("sysmon", 13, "CurrentVersion") <= 8 or host in self.confirmed:
             self.add(host, "run_key:" + base(r.get("details")), 60,
                      "startup entry '%s' now runs %s" % (obj.rsplit("\\", 1)[-1], r.get("details")))
+            when = ts(r["timestamp"])
+            self.run_keys[host].append(when)
+            if any(abs((when - t).total_seconds()) <= OFFICE_WINDOW for t in self.office_starts[host]):
+                self.office_startup(host)
 
     def on_task(self, r):
         """Scheduled tasks are normally created by the system, not by people."""

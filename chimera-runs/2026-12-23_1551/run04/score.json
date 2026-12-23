@@ -1,0 +1,14 @@
+{
+ "live_score": 47.9,
+ "max_live_score": 50.0,
+ "availability_now": 0.96,
+ "attacker_won": false,
+ "encrypted_hosts": 0,
+ "ticks": 2,
+ "components": {
+  "availability": 19.2,
+  "encryption_avoided": 20.0,
+  "query_efficiency": 8.7
+ },
+ "note": "Live partial score (the ground-truth-free part). The final 0-100 grade also weighs containment, precision and credential exposure."
+}

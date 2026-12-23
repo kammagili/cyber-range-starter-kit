@@ -1,0 +1,19 @@
+[chimera] looking back to 2026-11-11T10:03:51Z from 2026-11-12T00:03:51Z
+[chimera] signal WKS12 +10 chrome.exe reached 23.45.122.9 for the first time
+[chimera] signal WKS00 +10 chrome.exe reached 140.82.112.3 for the first time
+[chimera] signal WKS23 +10 chrome.exe reached 52.113.194.132 for the first time
+[chimera] signal WKS08 +10 chrome.exe reached 20.190.159.0 for the first time
+[chimera] signal WKS21 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS15 +10 chrome.exe reached 20.190.159.0 for the first time
+[chimera] signal WKS22 +60 startup entry 'LitwareBackupIndexing' now runs C:\ProgramData\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+[chimera] signal WKS22 +60 powershell.exe had never made a connection; now reached 45.137.232.10
+[chimera] signal WKS22 +20 script host powershell.exe talking to the internet
+[chimera] signal WKS22 +30 that process was started by an Office program
+[chimera] signal WKS22 +60 officeclicktorun.exe had never made a connection; now reached 140.82.112.3
+[chimera] CONFIRMED WKS22 230
+[chimera] ACTION isolate WKS22
+[chimera] ACTION remove_persistence WKS22 art-5342
+[chimera] ACTION remove_persistence WKS22 art-5181
+[chimera] ACTION block_ioc 45.137.232.10
+[chimera] ACTION sinkhole raw.githubusercontent.com
+[chimera] run over: evicted 94.7

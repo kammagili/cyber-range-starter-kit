@@ -1,0 +1,31 @@
+{
+ "run": 6,
+ "agent_sha256": "4bfbd209a536617510bf0771eadc3deb5f2ddd5f0d31883e5772c8f05de0f8bd",
+ "agent_started_before_attack": true,
+ "started": "2026-12-23T16:01:47",
+ "timed_out": false,
+ "ended": "2026-12-23T16:02:05",
+ "agent_exit": 0,
+ "log_since": {
+  "eventlog": "2026-11-11T11:59:38Z",
+  "sysmon": "2026-11-11T12:01:54Z",
+  "defender": "2026-11-11T12:00:49Z",
+  "dnsserver": "2026-11-11T11:59:25Z",
+  "network": "2026-11-11T12:03:55Z",
+  "firewall": "2026-11-11T12:03:11Z",
+  "weblogs": "2026-11-11T11:59:55Z"
+ },
+ "log_rows": {
+  "eventlog": 10521,
+  "sysmon": 9883,
+  "defender": 212,
+  "dnsserver": 2042,
+  "network": 11201,
+  "firewall": 4050,
+  "weblogs": 2945
+ },
+ "key_spend_after": 0.00779823,
+ "key_spend_delta": 0.0,
+ "outcome": "evicted",
+ "score_v2": 90.7
+}

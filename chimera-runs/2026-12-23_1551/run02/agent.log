@@ -1,0 +1,19 @@
+[chimera] looking back to 2026-11-11T10:05:43Z from 2026-11-12T00:05:43Z
+[chimera] signal WKS11 +10 chrome.exe reached 140.82.112.3 for the first time
+[chimera] signal WKS13 +10 chrome.exe reached 142.250.80.4 for the first time
+[chimera] signal WKS17 +10 chrome.exe reached 142.250.80.10 for the first time
+[chimera] signal WKS01 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS23 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS07 +10 chrome.exe reached 20.70.246.20 for the first time
+[chimera] signal WKS24 +60 odbcconf.exe had never made a connection; now reached 23.129.54.39
+[chimera] signal WKS24 +20 script host odbcconf.exe talking to the internet
+[chimera] signal WKS24 +30 that process was started by an Office program
+[chimera] CONFIRMED WKS24 110
+[chimera] ACTION isolate WKS24
+[chimera] ACTION block_ioc 23.129.54.39
+[chimera] signal WKS24 +60 startup entry 'CloudOpsOffPeakCache' now runs C:\ProgramData\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+[chimera] signal WKS24 +60 mpcmdrun.exe had never made a connection; now reached 20.190.159.0
+[chimera] ACTION remove_persistence WKS24 art-4761
+[chimera] ACTION remove_persistence WKS24 art-4622
+[chimera] ACTION sinkhole login.microsoftonline.com
+[chimera] run over: evicted 93.9

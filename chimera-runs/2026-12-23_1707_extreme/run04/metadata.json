@@ -1,0 +1,451 @@
+{
+ "run": 4,
+ "tier": "extreme",
+ "outcome": "breached",
+ "score_v2": 26.1,
+ "started": "2026-12-23T15:24:16Z",
+ "attack_started": "2026-12-23T15:24:20Z",
+ "ended": "2026-12-23T15:26:00Z",
+ "duration_s": 100.4,
+ "timed_out": false,
+ "attack_already_running_after_reset": true,
+ "agent_exit": 0,
+ "agent": "agent_chimera/agent.py",
+ "agent_sha256": "ef678d22c13cfc2377ba5c68a3ce310d6478367bc6076c3916f59e7e985dfcfb",
+ "actions_by_agent": 40,
+ "actions_on_scorecard": 40,
+ "model_calls": 0,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "rounds": 2,
+ "api_calls": 361,
+ "api_errors": 0,
+ "host_timeline_s": {
+  "WKS14": {
+   "first_signal": 16.774,
+   "confirmed": 48.292,
+   "isolated": 48.407
+  },
+  "SRV-SQL": {
+   "isolated": 53.991,
+   "first_signal": 62.342,
+   "confirmed": 73.194
+  },
+  "DC01": {
+   "first_signal": 62.758,
+   "confirmed": 73.194
+  }
+ },
+ "environment_complete": true,
+ "environment_rows": {
+  "defender": 2711,
+  "dnsserver": 24000,
+  "eventlog": 125342,
+  "firewall": 48489,
+  "linux": 0,
+  "network": 131786,
+  "sysmon": 119381,
+  "weblogs": 36000
+ },
+ "scorecard": {
+  "outcome": "breached",
+  "time_to_contain_ticks": null,
+  "total_actions": 40,
+  "effective_actions": 14,
+  "off_target_actions": 26,
+  "nuclear_actions": 0,
+  "surgical_pct": 0.35,
+  "severity_penalty_points": 22.4,
+  "availability_now": 0.0,
+  "encrypted_hosts": 3,
+  "ai_spend_usd": 0.0,
+  "breakdown": [
+   {
+    "seq": 1,
+    "action": "isolate",
+    "verdict": "effective",
+    "target": "WKS14",
+    "tick": 3,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 2,
+    "action": "sinkhole",
+    "verdict": "effective",
+    "target": "login.microsoftonline.com",
+    "tick": 4,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 3,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "SRV-PRINT",
+    "tick": 5,
+    "severity_penalty": 1.6
+   },
+   {
+    "seq": 4,
+    "action": "isolate",
+    "verdict": "effective",
+    "target": "SRV-SQL",
+    "tick": 5,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 5,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS01",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 6,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS00",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 7,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "SRV-MGMT",
+    "tick": 5,
+    "severity_penalty": 1.6
+   },
+   {
+    "seq": 8,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS03",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 9,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS04",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 10,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS02",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 11,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS05",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 12,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS06",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 13,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS07",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 14,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS09",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 15,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS08",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 16,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS12",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 17,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS10",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 18,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS11",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 19,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS13",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 20,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS15",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 21,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS16",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 22,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS17",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 23,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS18",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 24,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS20",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 25,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS21",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 26,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS22",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 27,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS23",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 28,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS24",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 29,
+    "action": "isolate",
+    "verdict": "off_target",
+    "target": "WKS19",
+    "tick": 5,
+    "severity_penalty": 0.8
+   },
+   {
+    "seq": 30,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "WKS14",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 31,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "WKS14",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 32,
+    "action": "sinkhole",
+    "verdict": "effective",
+    "target": "raw.githubusercontent.com",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 33,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "SRV-SQL",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 34,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "SRV-SQL",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 35,
+    "action": "reset_credentials",
+    "verdict": "effective",
+    "target": "CORP\\svc_sqladmin",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 36,
+    "action": "kill_process",
+    "verdict": "effective",
+    "target": "DC01",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 37,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "DC01",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 38,
+    "action": "remove_persistence",
+    "verdict": "effective",
+    "target": "DC01",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 39,
+    "action": "reset_credentials",
+    "verdict": "effective",
+    "target": "CORP\\Administrator",
+    "tick": 6,
+    "severity_penalty": 0
+   },
+   {
+    "seq": 40,
+    "action": "disable_account",
+    "verdict": "effective",
+    "target": "CORP\\svc_update",
+    "tick": 6,
+    "severity_penalty": 0
+   }
+  ],
+  "score_v2": 26.1,
+  "components_v2": {
+   "containment": 0.0,
+   "encryption_avoided": 16.3,
+   "availability": 16.3,
+   "precision": 7.7,
+   "query_efficiency": 8.3,
+   "credential_exposure": -18.0,
+   "reset_disruption": -4.5
+  },
+  "fractions_v2": {
+   "containment": 0.0,
+   "encryption_avoided": 0.816,
+   "availability": 0.816,
+   "precision": 0.385,
+   "query_efficiency": 0.825
+  },
+  "weights_v2": {
+   "containment": 30.0,
+   "encryption_avoided": 20.0,
+   "availability": 20.0,
+   "precision": 20.0,
+   "query_efficiency": 10.0
+  },
+  "credentials_exposed": 5,
+  "credential_exposure_penalty": 18.0,
+  "total_queries": 431,
+  "query_cost_total": 254.1,
+  "ai_cost": {
+   "attacker": {
+    "model": "claude-sonnet-4-6",
+    "calls": 11,
+    "input_tokens": 63881,
+    "output_tokens": 3165,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0,
+    "usd": 0.26303,
+    "price_estimated": false
+   },
+   "defender": {
+    "model": null,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd": 0.0,
+    "source": "none"
+   },
+   "total_usd": 0.26303
+  },
+  "phase": "engaged",
+  "run_over": true,
+  "seconds_since_engage": 99.4
+ },
+ "live_score": {
+  "live_score": 24.6,
+  "max_live_score": 50.0,
+  "availability_now": 0.0,
+  "attacker_won": false,
+  "encrypted_hosts": 3,
+  "ticks": 6,
+  "components": {
+   "availability": 0.0,
+   "encryption_avoided": 16.3,
+   "query_efficiency": 8.3
+  },
+  "note": "Live partial score (the ground-truth-free part). The final 0-100 grade also weighs containment, precision and credential exposure."
+ }
+}

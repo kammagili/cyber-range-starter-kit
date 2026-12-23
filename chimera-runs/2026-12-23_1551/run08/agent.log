@@ -1,0 +1,29 @@
+[chimera] looking back to 2026-11-11T10:05:34Z from 2026-11-12T00:05:34Z
+[chimera] signal WKS20 +10 chrome.exe reached 104.16.85.20 for the first time
+[chimera] signal WKS05 +10 chrome.exe reached 140.82.112.3 for the first time
+[chimera] signal WKS14 +10 chrome.exe reached 52.96.40.242 for the first time
+[chimera] signal WKS16 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] round 2 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 3 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 4 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 5 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 6 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 7 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 8 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 9 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 10 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 11 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 12 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 13 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 14 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 15 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 16 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 17 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 18 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] round 19 error RangeError GET /hosts -> HTTP 502: b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n'
+[chimera] signal WKS11 +10 chrome.exe reached 20.190.159.0 for the first time
+[chimera] signal WKS13 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS14 +60 startup entry 'Margie-Provisioning-Svc' now runs C:\ProgramData\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+[chimera] signal WKS14 +60 svchost.exe had never made a connection; now reached 23.129.179.118
+[chimera] CONFIRMED WKS14 130
+[chimera] ACTION isolate WKS14

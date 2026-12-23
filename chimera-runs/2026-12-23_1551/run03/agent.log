@@ -1,0 +1,18 @@
+[chimera] looking back to 2026-11-11T10:03:32Z from 2026-11-12T00:03:32Z
+[chimera] signal WKS22 +10 chrome.exe reached 52.96.40.242 for the first time
+[chimera] signal WKS03 +10 chrome.exe reached 104.16.85.20 for the first time
+[chimera] signal WKS19 +10 chrome.exe reached 142.250.80.10 for the first time
+[chimera] signal WKS16 +10 chrome.exe reached 142.250.80.14 for the first time
+[chimera] signal WKS13 +10 chrome.exe reached 142.250.80.10 for the first time
+[chimera] signal WKS18 +10 chrome.exe reached 23.45.122.9 for the first time
+[chimera] signal WKS22 +60 startup entry 'WorkplaceTech-Weekly-Scheduler' now runs C:\ProgramData\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe
+[chimera] signal WKS22 +60 powershell.exe had never made a connection; now reached 91.219.237.243
+[chimera] signal WKS22 +20 script host powershell.exe talking to the internet
+[chimera] signal WKS22 +30 that process was started by an Office program
+[chimera] CONFIRMED WKS22 170
+[chimera] ACTION isolate WKS22
+[chimera] ACTION remove_persistence WKS22 art-4099
+[chimera] ACTION remove_persistence WKS22 art-3977
+[chimera] ACTION block_ioc 91.219.237.243
+[chimera] ACTION sinkhole storage.googleapis.com
+[chimera] run over: evicted 93.9

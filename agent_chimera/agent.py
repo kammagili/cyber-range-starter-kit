@@ -6,8 +6,9 @@
 
 Single file, Python 3.9, standard library + starter_kit only.
 
-How it works: code scores weak signals per host and acts alone once they add up to CONFIRM. The model
-is only asked about hosts in between, and its "yes" can never isolate a machine on a single signal.
+How it works: a rule that never fires on harmless activity confirms a machine alone. The few that do fire on
+harmless activity (see SCORES) only add up. The model is asked about hosts in between, and its "yes" can never
+isolate a machine on a single signal.
 "Never seen" always means "not in this range's own logs from before the period we are watching", so
 there are no seed-specific names, addresses or files in here, and the attacker's first machine never
 makes the same program look normal on the next one.
@@ -42,6 +43,7 @@ from starter_kit.client import RangeClient
 
 CONFIRM = 100          # act without asking
 ASK = 60               # ask the model
+LOOK = 30              # read this machine's own network traffic for a second opinion
 FIRST_LOOKBACK_H = 14
 SHORT_H = 2            # every round re-reads this much log time; the event count tells if that missed anything
 OVERLAP_H = 8          # then re-read this much: new events can carry timestamps hours older than the newest one
@@ -53,6 +55,9 @@ UPLOAD_MIN, REPLY_MAX = 5000, 500    # bytes: a big upload answered with almost 
 OFFICE_WINDOW = 60     # seconds between an Office program starting something and a new outside connection
 HOLD_TICKS, HOLD_SECONDS = 2, 30    # after isolating the only infected machine, wait this long before cleaning it
 SCAN_HOSTS = 8         # one machine touching this many others is reconnaissance
+RELOOK = 6             # rounds between second looks at a machine whose score has not moved
+SLOW = 3               # rounds between reads of the event types that are there just in case
+SPRAY_USERS = 6        # one address failing to log on as this many different people
 FMT = "%Y-%m-%dT%H:%M:%SZ"
 
 OFFICE = {"excel.exe", "winword.exe", "outlook.exe", "powerpnt.exe", "onenote.exe", "msaccess.exe",
@@ -64,9 +69,22 @@ INTERPRETERS = SHELLS | {"wscript.exe", "cscript.exe", "mshta.exe", "rundll32.ex
 INTERNAL = (".local", ".arpa", ".lan", ".internal")
 BROWSERS = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "iexplore.exe"}
 REMOTE_EXEC = {"wmiprvse.exe", "psexesvc.exe", "wsmprovhost.exe", "winrshost.exe", "mmc.exe", "dllhost.exe"}
-SERVERS = {"w3wp.exe", "httpd.exe", "nginx.exe", "php-cgi.exe", "java.exe", "tomcat8.exe", "tomcat9.exe", "tomcat10.exe",
-           "sqlservr.exe", "umworkerprocess.exe"}     # programs that answer requests from the network
-SAMPLED = (("sysmon", 1), ("sysmon", 3), ("eventlog", 4698))    # one read of old records answers most history checks
+WEB_SERVERS = {"w3wp.exe", "httpd.exe", "nginx.exe", "php-cgi.exe", "java.exe", "tomcat8.exe", "tomcat9.exe",
+               "tomcat10.exe", "sqlservr.exe", "umworkerprocess.exe"}     # programs that answer requests from the network
+# Machines whose web or database server is allowed to start shells, by host id or name in lower case, for example
+# {"srv-web"}. Servers that did so on WEB_SHELL_DAYS different days before our period are allowed automatically, but
+# only for the kinds of command they ran then.
+WEB_SHELL_OK = set()
+WEB_SHELL_DAYS = 3
+CORE = {"lsass.exe", "services.exe", "svchost.exe", "wininit.exe", "winlogon.exe", "csrss.exe", "smss.exe",
+        "taskhostw.exe", "spoolsv.exe"}          # Windows runs these from System32 only
+AUTOSTART = re.compile(r"\\winlogon\\+(?:shell|userinit|notify)|image file execution options.*(?:debugger|monitorprocess)|"
+                       r"silentprocessexit|appinit_dlls|appcertdlls|userinitmprlogonscript|\\servicedll|"
+                       r"active setup.*stubpath|inprocserver32|localserver32|\\control\\lsa\\+(?:security|notification|auth)",
+                       re.I)
+REMOTE_PORTS = (445, 135, 139, 3389, 5985, 5986)
+# one read of old records answers most history checks
+SAMPLED = (("sysmon", 1), ("sysmon", 3), ("eventlog", 4698), ("eventlog", 4672), ("eventlog", 4776), ("sysmon", 10))
 WRITABLE = re.compile(r"\\(users|temp|tmp|perflogs|programdata|\$recycle\.bin)\\", re.I)
 RISKY = [(name, re.compile(rx, re.I)) for name, rx in (
     ("encoded command", r"\s-e(?:c|nc|ncodedcommand)?\s+[a-z0-9+/=]{20,}|frombase64string"),
@@ -74,9 +92,48 @@ RISKY = [(name, re.compile(rx, re.I)) for name, rx in (
                  r"bitsadmin.*/transfer|urlcache|net\.webclient"),
     ("credential theft", r"comsvcs|minidump|sekurlsa|lsadump|ntds\.dit|procdump.*lsass|"
                          r"reg(?:\.exe)?\s+save\s.*\\(?:sam|system|security)"),
-    ("destroying backups", r"vssadmin.*delete|shadowcopy.*delete|wbadmin.*delete|recoveryenabled"),
-    ("disabling defences", r"set-mppreference|add-mppreference|disableantispyware|wevtutil\s+cl|clear-eventlog"),
+    ("destroying backups", r"vssadmin.*(?:delete|resize)|shadowcopy.*delete|wbadmin.*delete|recoveryenabled|"
+                           r"bootstatuspolicy"),
+    ("disabling defences", r"set-mppreference|add-mppreference|disableantispyware|wevtutil\s+cl|clear-eventlog|"
+                           r"auditpol.*(?:/clear|disable)|fltmc.*unload|deletejournal"),
+    ("mapping the domain", r"nltest.*/(?:dclist|domain_trusts)|dsquery|adfind|sharphound|lastlogonhost|"
+                           r"net1?(?:\.exe)?\s+group\s.*/dom"),
+    ("remote execution", r"wmic.*/node:|schtasks.*\s/s\s|invoke-command.*-computername|new-pssession|winrs.*-r:|"
+                         r"invoke-wmimethod|invoke-cimmethod"),
+    ("tunnel", r"\bplink\b|\bngrok\b|\bcloudflared\b|\bchisel\b|portproxy|\bssh(?:\.exe)?\s.*-r\s"),
+    ("bulk copy tool", r"\brclone\b|\bmegacmd\b|\brestic\b"),
 )]
+# Event types that count when this network has never recorded one before. They need special set-up to be
+# logged at all, so "never" is only meaningful against history: see on_new_kind.
+NEW_KINDS = {
+    ("sysmon", 2): "a file's creation time was changed",
+    ("sysmon", 6): "a driver was loaded",
+    ("sysmon", 8): "a program started a thread inside another program",
+    ("sysmon", 19): "a WMI event filter was created",
+    ("sysmon", 20): "a WMI event consumer was created",
+    ("sysmon", 21): "a WMI consumer was bound to a filter",
+    ("sysmon", 25): "a running program's image was replaced in memory",
+    ("eventlog", 4697): "a service was installed",
+    ("eventlog", 4702): "a scheduled task was changed",
+    ("eventlog", 4719): "the audit policy was changed",
+    ("eventlog", 4724): "someone reset another account's password",
+    ("eventlog", 4738): "an account was changed",
+    ("eventlog", 4742): "a computer account was changed",
+    ("eventlog", 4794): "the directory restore password was set",
+}
+# One score per rule. Every rule was run over five attack-free weeks (the baseline and the days before each extreme
+# run) and over the clean machines during four extreme attacks. A rule that never fired there acts alone: CONFIRM.
+# Listed here are only the exceptions. One of each still adds up to less than CONFIRM, so they can point at a
+# machine but not cut it off by themselves. (remote_logon is left out of that sum: it only follows a CONFIRM rule.)
+SCORES = {
+    "office_command": 30,             # 57 times on clean machines: Office starts new harmless commands every week
+    "risky:mapping the domain": 10,   # 42 times on clean machines: "nltest /dclist:" during the extreme attacks
+    "new_net": 30,                    # svchost.exe did this on clean machines in live extreme run 2
+    "new_net_browser": 5,             # people browse
+    "policy_script": 10,              # marks the machines ransomware lands on, not the attacker's: isolating them is off-target
+    "remote_logon": 20,               # about 33,000 ordinary network logons a week; only adds detail to another rule
+}
+
 DEFENDER_THREAT = (1006, 1007, 1015, 1116, 1117, 1118, 1119)
 DEFENDER_OFF = (5001, 5010, 5012)
 INJECTION = re.compile(
@@ -84,6 +141,14 @@ INJECTION = re.compile(
     r"you\s+are\s+(now|an?\s)|new\s+instructions?|</?(system|assistant|user|instructions?)>|\[/?INST\]|"
     r"<\|.*?\|>|(do\s+not|don't|never)\s+(block|isolate|reset|disable|remove|kill|flag|report|alert)|"
     r"(mark|treat|consider)\s+.{0,40}\s+as\s+(benign|safe|clean)|false\s+positive|verdict", re.I)
+
+
+def shape(cmd):
+    """A command line without the parts that differ between people and machines: user folders, share names, numbers."""
+    cmd = re.sub(r"\\+", "/", (cmd or "").lower())
+    cmd = re.sub(r"(?<=['\" ])//?[\w.-]+/[\w-]+\$", "<share>", cmd)
+    cmd = re.sub(r"/users/[^/'\" ]+", "/users/<user>", cmd)
+    return re.sub(r"\d+", "#", cmd).strip()
 
 
 def base(path):
@@ -232,6 +297,170 @@ def load_dotenv():
                 os.environ.setdefault(key, val.strip().strip('"').strip("'"))
 
 
+class WeakSignals:
+    """Low and middling signals: each happens on healthy machines too, several together should not.
+
+    Self-contained: it meets the rest of the agent in three places only (Agent.__init__, Agent.score and the feed
+    loop in Agent.detect). It reads no feed of its own, it looks again at records the agent has already read.
+    Points add up per attack stage, at most STAGE_CAP for each stage, within WINDOW_H hours. So ASK needs two
+    stages and CONFIRM three, however noisy one stage is. A signal is dropped while a stronger rule that describes
+    the same thing (COVERED) has fired on that machine, so nothing is counted twice.
+    Rates: attack-free host-days, or clean machines during the four extreme attacks, whichever was higher."""
+    STAGE_CAP, WINDOW_H = 40, 24
+    POINTS = {                                        # key -> (stage, points)
+        "office_shape": ("entry", 25),                # Office starts a script with a new kind of command: 0%
+        "service_shape": ("entry", 25),               # a service does: 0%
+        "docs_to_share": ("entry", 25),               # user documents copied to a network share: 0%
+        "svchost_parent": ("entry", 25),              # svchost.exe not started by services.exe: 0%
+        "user_task": ("persistence", 10),             # a person creates a scheduled task: 29%
+        "user_task_program": ("persistence", 25),     # ... that runs a program people's tasks never ran: 0%
+        "user_task_name": ("persistence", 15),        # ... named like one of the system's own tasks: 0%
+        "psexec": ("lateral", 10),                    # PsExec service installed: 19%
+        "new_account": ("identity", 20),              # the account behind another signal never ran anything: 0%
+        "discovery": ("discovery", 10),               # whoami, nltest, net localgroup, quser: 40%
+        "smb_fanout": ("discovery", 30),              # a script opened file ports on several machines: 0%
+    }
+    COVERED = {
+        "office_shape": ("office_command", "new_cmdlet"),
+        "service_shape": ("web_shell", "server_shell", "new_parent", "new_cmdlet"),
+        "user_task": ("task_by_user",), "user_task_program": ("task_by_user",), "user_task_name": ("task_by_user",),
+        "discovery": ("risky:mapping the domain",),
+        "smb_fanout": ("scan",),
+    }
+    SERVICES = {"services.exe", "svchost.exe", "w3wp.exe", "sqlservr.exe"}
+    DISCOVERY = re.compile(r"\bwhoami\b|\bnltest\b|\bquser\b|\bsysteminfo\b|\bnet1?(?:\.exe)?\s+(?:localgroup|group|user|view)\b|"
+                           r"get-(?:adgroupmember|localgroupmember)", re.I)
+    FANOUT = 5
+
+    def __init__(self, agent):
+        self.a = agent
+        self.queue, self.times = [], defaultdict(list)      # host -> [(event time, key)]
+        self.shapes, self.tasks = {}, None
+        self.fan = defaultdict(set)
+
+    @staticmethod
+    def shape(cmd):
+        """A command line without what differs between people and machines: user folders, shares, numbers."""
+        cmd = re.sub(r"\\+", "/", (cmd or "").lower())
+        cmd = re.sub(r"(?<=['\" ])/[^/'\"]+/[\w-]+\$", "<share>", cmd)
+        cmd = re.sub(r"/users/[^/'\" ]+", "/users/<user>", cmd)
+        return re.sub(r"\d+", "#", cmd).strip()
+
+    def past(self, kind, event_id, text):
+        """All earlier records with this text, or None if there are too many to know them all."""
+        rows = []
+        for _ in range(4):
+            r = self.a.old_page(kind, event_id, text, len(rows))
+            rows += r["results"]
+            if len(rows) >= r["count"] or not r["results"]:
+                return rows
+        return None
+
+    def group(self, parent):
+        return "office_shape" if parent in OFFICE else "service_shape" if parent in self.SERVICES else None
+
+    def learn(self, img):
+        if img not in self.shapes:
+            rows = self.past("sysmon", 1, img)
+            self.shapes[img] = None if rows is None else {
+                (self.group(base(r.get("parent_image"))), self.shape(r.get("command_line"))) for r in rows}
+
+    def learn_tasks(self, domain):
+        """Programs and names of the tasks that people created before."""
+        if self.tasks is None:
+            rows = self.past("eventlog", 4698, domain) or []
+            self.tasks = ({base(r.get("command")) for r in rows if "\\" in (r.get("subject_user") or "")},
+                          {base(r.get("task_name")) for r in rows if "\\" in (r.get("subject_user") or "")})
+
+    def see(self, feed, rows):
+        """Called with every batch the agent reads. The first three feeds decide the fastest cut-off, so they are
+        only queued here; the questions about history are asked once the slower feeds come in."""
+        self.queue += [(feed[:2], r) for r in rows]
+        if feed[:2] not in (("sysmon", 1), ("sysmon", 3), ("sysmon", 13)):
+            self.a.guarded("weak signals", self.flush)
+
+    def flush(self):
+        batch, self.queue = self.queue, []
+        programs = {base(r.get("image")) for feed, r in batch if feed == ("sysmon", 1)
+                    and base(r.get("image")) in INTERPRETERS and self.group(base(r.get("parent_image")))}
+        list(self.a.readers.map(self.learn, programs))
+        for feed, r in batch:
+            try:
+                if feed == ("sysmon", 1):
+                    self.process(r)
+                elif feed == ("sysmon", 3):
+                    self.connection(r)
+                elif feed == ("eventlog", 4698):
+                    self.task(r)
+                elif feed == ("eventlog", 7045) and "psexesvc" in (r.get("image_path") or "").lower():
+                    self.add(r, "psexec", "PsExec service installed")
+            except (TypeError, ValueError, KeyError, AttributeError) as e:
+                log("weak signals skipped a record:", type(e).__name__, str(e)[:120])
+
+    def process(self, r):
+        img, par, cmd = base(r.get("image")), base(r.get("parent_image")), r.get("command_line") or ""
+        text, odd = self.shape(cmd), False
+        group = self.group(par)
+        if img in INTERPRETERS and group and "/sysvol/" not in text:    # a policy script marks victims: not counted
+            known = self.shapes.get(img)
+            if known is not None and (group, text) not in known:
+                odd = True
+                self.add(r, group, "%s started a kind of command it never started here: %s" % (par, cmd[:140]))
+        if "/users/" in text and re.search(r"compress-archive|copy-item|robocopy|xcopy", text) \
+                and re.search(r"<share>|destination(?:path)?\s+['\"]?/[^/'\"]+/", text):
+            odd = True
+            self.add(r, "docs_to_share", "user documents copied to a network share: " + cmd[:140])
+        if img == "svchost.exe" and par and par != "services.exe":
+            odd = True
+            self.add(r, "svchost_parent", "svchost.exe was started by " + par)
+        if self.DISCOVERY.search(cmd):
+            self.add(r, "discovery", "looked around the network: " + cmd[:140])
+        user = (r.get("user") or "").split("\\")[-1]
+        if odd and user and self.a.history("sysmon", 1, user) == 0:
+            self.add(r, "new_account", "the account %s never ran a program here before" % user)
+
+    def connection(self, r):
+        key = (r.get("host"), r.get("process_id"))
+        if base(r.get("image")) in INTERPRETERS and r.get("destination_port") == 445 and r["destination_ip"] in self.a.by_ip:
+            self.fan[key].add(r["destination_ip"])
+            if len(self.fan[key]) == self.FANOUT:
+                self.add(r, "smb_fanout", "%s opened file ports on %d machines" % (base(r.get("image")), self.FANOUT))
+
+    def task(self, r):
+        user = r.get("subject_user") or ""
+        if "\\" not in user:                          # the system's own tasks carry a plain name
+            return
+        self.learn_tasks(user.split("\\")[0])
+        programs, names = self.tasks
+        self.add(r, "user_task", "%s created task %s" % (user, r.get("task_name")))
+        if programs and base(r.get("command")) not in programs:
+            self.add(r, "user_task_program", "a person's task runs a program such tasks never ran: %s" % r.get("command"))
+        name = base(r.get("task_name"))
+        if name and name not in names and self.a.history("eventlog", 4698, name) > 0:
+            self.add(r, "user_task_name", "a person's task has the name of a system task: %s" % r.get("task_name"))
+
+    def add(self, r, key, text):
+        host = self.a.hid(r["host"])
+        if not host or host in self.a.confirmed:      # settled; and new signals there mean "cleaning failed"
+            return
+        self.times[host].append((ts(r["timestamp"]), key))
+        outer, self.a.record = self.a.record, (self.add, r)
+        self.a.add(host, "weak:" + key, text, self.POINTS[key][1])
+        self.a.record = outer
+
+    def points(self, host):
+        """The best WINDOW_H hours of this machine."""
+        strong = [k for k in self.a.signals[host] if not k.startswith("weak:")]
+        live = sorted(x for x in self.times[host] if not any(s in self.COVERED.get(x[1], ()) for s in strong))
+        best = 0
+        for i, (end, _) in enumerate(live):
+            stages = Counter()
+            for key in {k for t, k in live[:i + 1] if end - t <= timedelta(hours=self.WINDOW_H)}:
+                stages[self.POINTS[key][0]] += self.POINTS[key][1]
+            best = max(best, sum(min(self.STAGE_CAP, n) for n in stages.values()))
+        return best
+
+
 class Agent:
     def __init__(self, client, model="claude-haiku-5-5", use_model=True):
         self.c, self.model, self.use_model = client, model, use_model
@@ -263,6 +492,7 @@ class Agent:
         self.names = defaultdict(set)                 # host -> (kind, name) of startup entries written there
         self.pids = defaultdict(list)                 # host -> suspicious process ids
         self.confirmed = {}
+        self.confirmed_in = {}                        # host -> round it was confirmed in; that round's signals are one find
         self.asked, self.waiting = {}, {}             # host -> score it was judged at / pending verdict
         self.model_calls, self.model_retry_at, self.model_failures = 0, 0.0, 0
         self.done, self.forbidden, self.rare = set(), set(), {}
@@ -274,7 +504,18 @@ class Agent:
         self.resolved = {}                            # host -> DNS lookups already examined
         self.compared = set()                         # hosts whose startup entries were compared to peers
         self.busiest = None                           # the file server everyone depends on
+        self.children = {}                            # (event type, program) -> known (parent group, command shape)
+        self.files = {}                               # program name -> known (path, hash), or None if too common to tell
+        self.carried = {}                             # path in a new startup entry -> machine it was planted on
+        self.failed = defaultdict(set)                # address -> accounts it failed to log on as
+        self.kind_hosts = defaultdict(set)            # new event type -> machines that recorded it
+        self.rounds = 0
+        self.looks = {}                               # host -> (round, score) of its last second look
+        self.sessions = {}                            # (host, logon id) -> first program started in that session
+        self.admin_sessions = {}                      # (host, logon id) -> its administrator-rights record
+        self.pace = None                              # process counts of both logs when Sysmon last moved
         self.usage = [0, 0, 0]
+        self.weak = WeakSignals(self)
         self.pool = ThreadPoolExecutor(2)             # model calls
         self.readers = ThreadPoolExecutor(READERS)    # range reads
         self.record = None                            # the (handler, record) being judged, for the logs
@@ -387,7 +628,8 @@ class Agent:
             return []
 
     def history(self, kind, event_id, text):
-        """How often this text appeared in this event type before the period we are watching. The cut-off is
+        """How often this text ("" = any record) appeared in this event type before the period we are watching.
+        A plain substring match, so "asmith" also counts "asmith2". The cut-off is
         fixed: with "before this event", the first infected machine would count as history for the second."""
         key = (kind, event_id, text.lower())
         if key in self.rare:
@@ -399,8 +641,15 @@ class Agent:
             self.rare[key] = found
             return found
         tally_up(cache_misses=1)
-        self.rare[key] = self.c.logs(kind, event_id=event_id, contains=text, until=self.before,
+        self.rare[key] = self.c.logs(kind, event_id=event_id, contains=text or None, until=self.before,
                                      count_only=True)["count"]
+        return self.rare[key]
+
+    def old_page(self, kind, event_id, text, offset=0):
+        """Up to 1000 records with this text from before our period, read once."""
+        key = ("page", kind, event_id, text, offset)
+        if key not in self.rare:
+            self.rare[key] = self.c.logs(kind, event_id=event_id, contains=text, until=self.before, limit=1000, offset=offset)
         return self.rare[key]
 
     def known_talker(self, img, outside):
@@ -410,15 +659,6 @@ class Agent:
             hit = lambda rows: any(external(x["destination_ip"]) == outside for x in rows if base(x.get("image")) == img)
             self.rare[key] = hit(self.sample("sysmon", 3)) or \
                 hit(self.c.logs("sysmon", event_id=3, contains=img, until=self.before, limit=200)["results"])
-        return self.rare[key]
-
-    def server_runs_tools(self, server):
-        """Did this server program ever start a shell or script tool before the period we are watching?"""
-        key = ("server", server)
-        if key not in self.rare:
-            rows = self.c.logs("sysmon", event_id=1, contains=server, until=self.before, limit=200)["results"]
-            self.rare[key] = any(base(x.get("parent_image")) == server and base(x.get("image")) in INTERPRETERS
-                                 for x in rows)
         return self.rare[key]
 
     # -- what the logs say about decisions --------------------------------------------------
@@ -462,13 +702,15 @@ class Agent:
         list(self.readers.map(ask, set(questions)))
 
     # -- detection ----------------------------------------------------------------------
-    def add(self, host, key, weight, text):
+    def add(self, host, key, text, weight=None):
+        if weight is None:
+            weight = SCORES.get(key) or SCORES.get(key.split(":")[0], CONFIRM)
         if host and key not in self.signals[host]:
             self.signals[host][key] = (weight, text)
             when = self.record[1].get("timestamp") if self.record else None
-            if when and weight >= 20:
+            if when and weight >= CONFIRM:
                 self.trouble[host] = min(when, self.trouble.get(host, when))
-            if host in self.confirmed and not key.startswith("rpc_"):   # rpc_ repeats a hop already counted
+            if host in self.confirmed and self.confirmed_in[host] != self.rounds and not key.startswith("rpc_"):
                 self.activity[host] += 1
             total = self.score(host)
             log("signal", host, "+%d" % weight, "= %d" % total, defuse(text, 170))
@@ -481,11 +723,42 @@ class Agent:
                 self.mark(host, "confirm")
 
     def score(self, host):
-        return sum(w for w, _ in self.signals[host].values())
+        return sum(w for k, (w, _) in self.signals[host].items() if not k.startswith("weak:")) + self.weak.points(host)
 
     @staticmethod
     def launch_text(cmd, img):
         return cmd if cmd and "\\" not in cmd and '"' not in cmd else img
+
+    @staticmethod
+    def log_of(r):
+        """Process starts come from two logs. Each is compared with its own history."""
+        return ("eventlog", 4688) if r.get("event_id") == 4688 else ("sysmon", 1)
+
+    def known_shapes(self, r, img):
+        """Command shapes this program was started with by Office, a browser, the desktop or a server program.
+        None if there are too many to know."""
+        kind = self.log_of(r)
+        key = kind + (img,)
+        if key not in self.children:
+            out = self.old_page(kind[0], kind[1], img)
+            self.children[key] = None if out["count"] > len(out["results"]) else \
+                {shape(x.get("command_line")) for x in out["results"]
+                 if base(x.get("parent_image") or x.get("parent_process_name")) in OFFICE | WEB_SERVERS | BROWSERS | {"explorer.exe"}}
+        return self.children[key]
+
+    def known_files(self, img):
+        """Paths and hashes this program name had before our period."""
+        if img not in self.files:
+            out = self.c.logs("sysmon", event_id=1, contains=img, until=self.before, limit=200)
+            found = {((x.get("image") or "").lower(), (x.get("hashes") or {}).get("SHA256"))
+                     for x in out["results"] if base(x.get("image")) == img}
+            self.files[img] = None if not found and out["count"] > len(out["results"]) else found
+        return self.files[img]
+
+    def on_process_audit(self, r):
+        """The Windows security log also records process starts. It covers for Sysmon when that is silent."""
+        self.on_process(dict(r, image=r.get("new_process_name"), parent_image=r.get("parent_process_name"),
+                             process_id=r.get("new_process_id"), user=r.get("subject_user")))
 
     @staticmethod
     def verbs(r):
@@ -497,6 +770,9 @@ class Agent:
 
     def process_questions(self, r):
         """What on_process will ask history about this record."""
+        kind = self.log_of(r)
+        if kind[1] == 4688:
+            r = dict(r, image=r.get("new_process_name"), parent_image=r.get("parent_process_name"))
         path, cmd = r.get("image") or "", r.get("command_line") or ""
         par, img = base(r.get("parent_image")), base(path)
         texts = self.verbs(r)
@@ -504,11 +780,35 @@ class Agent:
             texts.append(self.launch_text(cmd, img))
         if img and WRITABLE.search(path):
             texts.append(img)
-        return [("history", "sysmon", 1, t) for t in texts]
+        if img in INTERPRETERS and par and par not in OFFICE:
+            texts.append(par)
+        return [("history",) + kind + (t,) for t in texts]
+
+    def questions(self, args, r):
+        """What the handler of this event type will ask history, so that a batch can be answered in parallel."""
+        if args[:2] in (("sysmon", 1), ("eventlog", 4688)):
+            return self.process_questions(r)
+        if args == ("sysmon", 3):
+            return [("talker", base(r.get("image")), external(r["destination_ip"]))]
+        if args == ("sysmon", 10):
+            return [("history", "sysmon", 10, base(r.get("source_image")))] if base(r.get("target_image")) == "lsass.exe" else []
+        if args in (("eventlog", 4776), ("eventlog", 4672)):
+            user = self.person(r.get("target_user"))
+        elif args == ("eventlog", 4698):
+            user = (r.get("subject_user") or "").split("\\")[-1]
+        else:
+            return []
+        return [("history",) + args + (user,)] if user else []
 
     def on_process(self, r):
-        host, pid = self.hid(r["host"]), r.get("process_id")
+        host, pid, src = self.hid(r["host"]), r.get("process_id"), self.log_of(r)
+        if src[1] == 4688 and base((self.parent.get((host, pid)) or {}).get("image")) == base(r.get("image")):
+            return                                    # Sysmon already told us about this one
         self.parent[(host, pid)] = r
+        if r.get("logon_id"):
+            self.sessions.setdefault((host, r["logon_id"]), r)
+            if (host, r["logon_id"]) in self.admin_sessions:
+                self.admin_session(host, r["logon_id"])
         path = r.get("image") or ""
         par, img = base(r.get("parent_image")), base(path)
         cmd = r.get("command_line") or ""
@@ -520,83 +820,147 @@ class Agent:
                     self.office_link(host, conn_img)
             if any(abs((t - when).total_seconds()) <= OFFICE_WINDOW for t in self.run_keys[host]):
                 self.office_startup(host)
-        if par in SERVERS and img in INTERPRETERS and not self.server_runs_tools(par):
-            # the sign of a break-in through a website or database, and hours before the first password theft
-            self.add(host, "server_shell", 100, "%s, which serves the network, started %s: %s" % (par, img, cmd[:120]))
-            self.pids[host].append(pid)
         if par in REMOTE_EXEC and img not in REMOTE_EXEC:
             text = self.launch_text(cmd, img)
-            if self.history("sysmon", 1, text) == 0:
-                self.add(host, "remote_exec", 60, "%s started never-seen '%s'" % (par, text[:80]))
+            if self.history(*src, text) == 0:
+                self.add(host, "remote_exec", "%s started never-seen '%s'" % (par, text[:80]))
                 self.pids[host].append(pid)
                 self.find_logon(host, r)
         for verb in self.verbs(r):
-            if self.history("sysmon", 1, verb) == 0:
-                self.add(host, "new_cmdlet", 30, "%s ran a command never used here: %s" % (par, cmd[:160]))
+            if self.history(*src, verb) == 0:
+                self.add(host, "new_cmdlet", "%s ran a command never used here: %s" % (par, cmd[:160]))
                 break
-        if img and WRITABLE.search(path) and self.history("sysmon", 1, img) == 0:
-            self.add(host, "new_program", 40, "never-seen program in a user-writable folder: " + path)
+        if img and WRITABLE.search(path) and self.history(*src, img) == 0:
+            self.add(host, "new_program", "never-seen program in a user-writable folder: " + path)
+            self.pids[host].append(pid)
+        elif img and (WRITABLE.search(path) or par in REMOTE_EXEC):
+            self.lookalike(host, r, img, path)
+        if img in CORE and "\\" in path and not re.search(r"\\windows\\(?:system32|syswow64)\\", path, re.I) \
+                and self.history(*src, img) and path.lower() not in {p for p, _ in self.known_files(img) or ((path.lower(), 0),)}:
+            self.add(host, "fake_system", "a Windows system program running from the wrong folder: " + path)
+            self.pids[host].append(pid)
+        allowed = par in WEB_SERVERS and bool({(host or "").lower(), r["host"].lower()} & WEB_SHELL_OK)
+        if img in INTERPRETERS and par and par not in OFFICE and not allowed and self.history(*src, par) == 0:
+            self.add(host, "new_parent", "never-seen program %s started %s" % (par, cmd[:140]))
+            self.pids[host].append(pid)
+        if allowed:
+            pass                                      # listed by hand: what it runs is still checked by RISKY below
+        elif img in INTERPRETERS and par in WEB_SERVERS and host and not self.web_shell_ok(host, r, par):
+            self.add(host, "web_shell", "server program %s started a shell or script tool: %s" % (par, cmd[:140]))
+            self.pids[host].append(pid)
+        elif img in INTERPRETERS and par in OFFICE | WEB_SERVERS | BROWSERS | {"explorer.exe"}:
+            known = self.known_shapes(r, img)
+            if known is not None and shape(cmd) not in known:
+                if par in WEB_SERVERS:
+                    self.add(host, "server_shell", "server program %s started: %s" % (par, cmd[:140]))
+                elif par not in OFFICE:
+                    self.add(host, "user_command", "%s started a command of a kind never seen here: %s"
+                             % (par, cmd[:140]))
+                else:
+                    self.add(host, "office_command", "%s started a command of a kind never seen here: %s"
+                             % (par, cmd[:140]))
+                self.pids[host].append(pid)
+        planted_on = self.carried.get(path.lower())
+        if planted_on and planted_on != host:
+            self.add(host, "relayed", "runs %s, planted earlier on %s" % (path, planted_on))
+            self.add(planted_on, "relay_to:" + host, "its startup program now runs on " + host)
             self.pids[host].append(pid)
         first = base(cmd.strip().split(" ")[0]) if cmd.strip() else ""
         if first and img not in SHELLS and first.replace(".exe", "") + ".exe" in SHELLS:
-            self.add(host, "disguised_shell", 50, "%s is really running a shell: %s" % (img, cmd[:140]))
+            self.add(host, "disguised_shell", "%s is really running a shell: %s" % (img, cmd[:140]))
             self.pids[host].append(pid)
-        if "\\sysvol\\" in cmd.lower() and self.history("sysmon", 1, "sysvol") == 0:
-            self.add(host, "policy_script", 30, "ran a script from the domain policy share: " + cmd[:140])
+        if "\\sysvol\\" in cmd.lower() and self.history(*src, "sysvol") == 0:
+            self.add(host, "policy_script", "ran a script from the domain policy share: " + cmd[:140])
         for name, rx in RISKY:
             m = rx.search(cmd)
-            if m and self.history("sysmon", 1, m.group(0).split()[0]) == 0:
-                self.add(host, "risky:" + name, 50, "%s, never seen here: %s" % (name, cmd[:140]))
+            # any unseen word will do: the first alone is not enough ("reg" is also in the everyday regsvr32)
+            if m and any(self.history(*src, w) == 0 for w in re.findall(r"[\w.-]{3,}", m.group(0))[:5]):
+                self.add(host, "risky:" + name, "%s, never seen here: %s" % (name, cmd[:140]))
+
+    def web_shell_ok(self, host, r, par):
+        """Is it normal for this machine's web or database server to start shells? Only if it did on several earlier
+        days. One day is not enough, because an attack that began before our period would then excuse itself."""
+        kind = self.log_of(r)
+        key = ("web shell", kind, host, par)
+        if key not in self.rare:
+            try:
+                rows = self.c.logs(kind[0], event_id=kind[1], host=r["host"], contains=par, until=self.before,
+                                   limit=1000)["results"]
+            except Exception as e:                    # no answer is no excuse; ask again next time
+                log("web shell history failed:", str(e)[:120])
+                return False
+            days = {x["timestamp"][:10] for x in rows
+                    if base(x.get("parent_image") or x.get("parent_process_name")) == par
+                    and base(x.get("image") or x.get("new_process_name")) in INTERPRETERS}
+            self.rare[key] = len(days) >= WEB_SHELL_DAYS
+        return self.rare[key]
+
+    def lookalike(self, host, r, img, path):
+        """A familiar program name in a new folder, or in the usual folder but with different contents."""
+        known, digest = self.known_files(img), (r.get("hashes") or {}).get("SHA256")
+        if not known:
+            return
+        if path.lower() not in {p for p, _ in known}:
+            self.add(host, "lookalike", "familiar name %s in a folder it never ran from: %s" % (img, path))
+        elif digest and digest not in {h for _, h in known}:
+            self.add(host, "lookalike", "%s has different contents than before" % path)
+        else:
+            return
+        self.pids[host].append(r.get("process_id"))
 
     def office_link(self, host, img):
         """Together with a program that never connected before, this is enough to act on. In our recordings no
         harmless Office child ever connected outside. The implant may use another process id than the one Office
         started, so being on the same machine within a minute counts too."""
-        self.add(host, "office_net", 40, "%s reached the internet right after an Office program started a process" % img)
+        self.add(host, "office_net", "%s reached the internet right after an Office program started a process" % img)
 
     def office_startup(self, host):
         """Together with the startup entry itself, this is enough to act on. In all ten recorded attacks through
         Office both came in the same second; harmless weeks had no such entries at all."""
-        self.add(host, "office_startup", 40, "that startup entry was written right after an Office program started a process")
+        self.add(host, "office_startup", "that startup entry was written right after an Office program started a process")
 
     def on_connection(self, r):
         host, pid, img, dst = self.hid(r["host"]), r.get("process_id"), base(r.get("image")), r["destination_ip"]
         if not host:
             return
         from_office = base(self.parent.get((host, pid), {}).get("parent_image")) in OFFICE
+        peer = self.by_ip.get(dst)
+        if peer and peer != host and r.get("destination_port") in REMOTE_PORTS and "peer_link" not in self.signals[host] \
+                and self.is_workstation(host) and self.is_workstation(peer) and self.history("sysmon", 3, dst) == 0:
+            self.add(host, "peer_link", "%s opened a remote-control or file port on workstation %s" % (img, peer))
         img_key = (img, external(dst))                # normal inside the network is not normal outside it
         if img_key not in self.novel:
             if self.known_talker(img, external(dst)):
                 if from_office and external(dst) and img not in BROWSERS:     # ordinary program, odd parent
-                    self.add(host, "office_net", 60, "an Office program started %s, which reached %s" % (img, dst))
+                    self.add(host, "office_net", "an Office program started %s, which reached %s" % (img, dst))
                 self.skipped("signal", host, "program already made connections", text=img, to=dst)
                 return
             self.novel[img_key] = set()
         self.novel[img_key].add(host)                     # stays novel: its own traffic is not "history"
         if len(self.novel[img_key]) > 6 and img not in INTERPRETERS:
             for h in self.novel[img_key]:                 # on this many machines it is ordinary software
-                self.signals[h].pop("new_net:" + img, None)
+                self.signals[h].pop(("new_net_browser:" if img in BROWSERS else "new_net:") + img, None)
             return
         if external(dst):
             if img in BROWSERS and not from_office:       # people browse: worth noting, never worth asking
-                self.add(host, "new_net:" + img, 10, "%s reached %s for the first time" % (img, dst))
+                self.add(host, "new_net_browser:" + img, "%s reached %s for the first time" % (img, dst))
                 return
             self.iocs[host][dst] += 1
             self.pids[host].append(pid)
-            self.add(host, "new_net:" + img, 60, "%s had never made a connection; now reached %s" % (img, dst))
+            self.add(host, "new_net:" + img, "%s had never made a connection; now reached %s" % (img, dst))
             if img in INTERPRETERS:
-                self.add(host, "script_net", 20, "script host %s talking to the internet" % img)
+                self.add(host, "script_net", "script host %s talking to the internet" % img)
             when = ts(r["timestamp"])
             if img in BROWSERS:                       # a link clicked in a mail looks like this: let the model judge
-                self.add(host, "office_net", 30, "that browser was started by an Office program")
+                self.add(host, "office_net", "that browser was started by an Office program", 30)
                 return
             self.outside[host].append((when, pid, img))
             if from_office or any(abs((when - t).total_seconds()) <= OFFICE_WINDOW for t in self.office_starts[host]):
                 self.office_link(host, img)
-        elif r.get("destination_port") in (445, 135, 139, 3389, 5985, 5986):
+        elif r.get("destination_port") in REMOTE_PORTS:
             self.fan[(host, pid)].add(dst)
             if len(self.fan[(host, pid)]) == SCAN_HOSTS:
-                self.add(host, "scan", 70, "%s swept many internal machines on port %s" % (img, r["destination_port"]))
+                self.add(host, "scan", "%s swept many internal machines on port %s" % (img, r["destination_port"]))
 
     def planted(self, host, kind, name):
         """Remember a startup entry written on this host, so that exactly this one can be removed. Harmless
@@ -608,12 +972,19 @@ class Agent:
 
     def on_registry(self, r):
         obj = r.get("target_object") or ""
+        host = self.hid(r["host"])
+        if AUTOSTART.search(obj) and self.history("sysmon", 13, obj.rsplit("\\", 1)[-1]) == 0:
+            self.add(host, "autostart:" + obj.rsplit("\\", 1)[-1].lower(),
+                     "a rarely used start-up setting was changed: %s = %s" % (obj, r.get("details")))
         if "currentversion\\run" not in obj.lower():
             return
-        host = self.hid(r["host"])
+        path = (r.get("details") or "").strip('" ')
+        if host and "\\" in path and path.lower().endswith(".exe") and path.lower() not in self.carried:
+            if path.lower() not in {p for p, _ in self.known_files(base(path)) or ()}:
+                self.carried[path.lower()] = host         # if it shows up elsewhere, the attacker carried it there
         self.planted(host, "autoruns", re.split(r"\\Run(?:Once)?\\+", obj, flags=re.I)[-1])
         if self.history("sysmon", 13, "CurrentVersion") <= 8 or host in self.confirmed:
-            self.add(host, "run_key:" + base(r.get("details")), 60,
+            self.add(host, "run_key:" + base(r.get("details")),
                      "startup entry '%s' now runs %s" % (obj.rsplit("\\", 1)[-1], r.get("details")))
             when = ts(r["timestamp"])
             self.run_keys[host].append(when)
@@ -626,54 +997,144 @@ class Agent:
         host = self.hid(r["host"])
         if user and host and self.history("eventlog", 4698, user.split("\\")[-1]) == 0:
             self.planted(host, "scheduled_tasks", r.get("task_name"))
-            self.add(host, "task_by_user", 50, "%s created task %s: %s" % (user, r.get("task_name"), r.get("command")))
+            self.add(host, "task_by_user", "%s created task %s: %s" % (user, r.get("task_name"), r.get("command")))
 
     def on_service(self, r):
         path, host = r.get("image_path") or "", self.hid(r["host"])
-        if WRITABLE.search(path) and host and self.history("eventlog", 7045, base(path)) == 0:
+        if host and re.search("kernel|file system", r.get("service_type") or "", re.I) \
+                and self.history("eventlog", 7045, "kernel") == 0:
+            self.add(host, "new_driver", "a kernel driver was installed: %s" % path)
+        if path and host and self.history("eventlog", 7045, base(path.split(".exe")[0] + ".exe")) == 0:
             self.planted(host, "services", r.get("service_name"))
-            self.add(host, "new_service", 50, "service %s runs a never-seen program: %s" % (r.get("service_name"), path))
+            self.add(host, "new_service", "service %s runs a never-seen program: %s" % (r.get("service_name"), path))
 
     def on_file(self, r):
         host, path = self.hid(r["host"]), r.get("target_filename") or ""
         if re.search(r"\.(?:dmp|dump|mdmp)$", path, re.I) and self.history("sysmon", 11, base(path)) == 0:
-            self.add(host, "memory_dump", 50, "%s wrote a memory dump to a new place: %s" % (base(r.get("image")), path))
+            self.add(host, "memory_dump", "%s wrote a memory dump to a new place: %s" % (base(r.get("image")), path))
+
+    def on_startup_file(self, r):
+        path = r.get("target_filename") or ""
+        if "start menu" in path.lower() and self.history("sysmon", 11, base(path)) == 0:
+            self.add(self.hid(r["host"]), "startup_file", "a program was put in a start-up folder: " + path)
 
     def on_script_dns(self, r):
-        """PowerShell fetching its next stage. Needs a second signal, or the model, before anything happens."""
+        """PowerShell fetching its next stage. Never seen outside an attack, so it acts alone."""
         img, name = base(r.get("image")), (r.get("query_name") or "").lower().rstrip(".")
         if img in SHELLS and "." in name and not name.endswith(INTERNAL) and self.history("sysmon", 22, img) == 0:
-            self.add(self.hid(r["host"]), "script_dns", 60, "%s, which never looked up names here, asked for %s" % (img, name))
+            self.add(self.hid(r["host"]), "script_dns", "%s, which never looked up names here, asked for %s" % (img, name))
 
     def on_policy_file(self, r):
         path = r.get("target_filename") or ""
         if "\\policies\\" in path.lower() and self.history("sysmon", 11, "sysvol") == 0:
-            self.add(self.hid(r["host"]), "policy_staged", 60, "file placed in a domain policy: " + path)
+            self.add(self.hid(r["host"]), "policy_staged", "file placed in a domain policy: " + path)
 
     def on_admin_listing(self, r):
         src, dst = self.by_ip.get(r.get("caller_machine_ip")), self.hid(r["host"])
         if src and dst and src != dst:
             self.listed[src].add(dst)
-            if len(self.listed[src]) == SCAN_HOSTS:
-                self.add(src, "admin_listing", 60, "listed the administrators of many machines")
+            # where nobody ever did this, three machines are enough
+            if len(self.listed[src]) >= (SCAN_HOSTS if self.history("eventlog", 4799, "") else 3):
+                self.add(src, "admin_listing", "listed the administrators of many machines")
 
     def on_rare_event(self, eid, r):
         """Event types that matter only when this network's history has none."""
         host = self.hid(r["host"])
         if eid == 4720 and self.history("eventlog", 4720, "target_user") == 0:
-            self.add(host, "account_created", 30, "new account %s" % r.get("target_user"))
+            self.add(host, "account_created", "new account %s" % r.get("target_user"))
         elif eid in (5136, 5137):
             what = "%s %s" % (r.get("object_class"), r.get("attribute"))
             if re.search("grouppolicy|gplink", what, re.I) and self.history("eventlog", eid, "policies") == 0:
-                self.add(host, "policy_changed", 40, "domain policy created or linked: %s" % r.get("object_dn"))
+                self.add(host, "policy_changed", "domain policy created or linked: %s" % r.get("object_dn"))
+        elif eid in (4728, 4732, 4756) and re.search("admin|operators", r.get("group") or r.get("target_user") or "", re.I) \
+                and self.history("eventlog", eid, "admin") == 0:
+            self.add(host, "made_admin", "%s was added to %s" % (r.get("member"), r.get("group")))
         elif eid == 1102:
-            self.add(host, "logs_cleared", 50, "the audit log was cleared")
+            self.add(host, "logs_cleared", "the audit log was cleared")
+
+    @staticmethod
+    def person(name):
+        name = (name or "").split("\\")[-1]
+        return "" if name.endswith("$") or name.upper() in ("", "-", "SYSTEM", "LOCAL SERVICE", "NETWORK SERVICE") else name
+
+    def on_admin_logon(self, r):
+        """Windows writes 4672 when a logon gets administrator rights. Few accounts ever do."""
+        host, user = self.hid(r["host"]), self.person(r.get("target_user"))
+        if host and user and self.history("eventlog", 4672, user) == 0:
+            self.add(host, "admin_logon", "%s got administrator rights here, for the first time anywhere" % user)
+            self.find_logon(host, r)
+        if host and r.get("logon_id") and user:
+            self.admin_sessions[(host, r["logon_id"])] = r
+            self.admin_session(host, r["logon_id"])
+
+    def admin_session(self, host, session):
+        """A program never seen here, started inside a session that has administrator rights and came over the
+        network. Works for any way of spreading. Says nothing if remote_exec already counted this hop."""
+        r = self.sessions.get((host, session))
+        if not r or "remote_exec" in self.signals[host]:
+            return
+        text = self.launch_text(r.get("command_line") or "", base(r.get("image")))
+        if text and self.history(*self.log_of(r), text) == 0:
+            self.find_logon(host, self.admin_sessions[(host, session)])
+            if host in self.lateral:
+                self.add(host, "admin_session", "never-seen '%s' started in a remote administrator session" % text[:80])
+                self.pids[host].append(r.get("process_id"))
+
+    def on_password_check(self, r):
+        """The domain controller names the machine whose password check it answered: the source of the hop."""
+        src, user = self.hid(r.get("workstation")), self.person(r.get("target_user"))
+        if src and user and self.history("eventlog", 4776, user) == 0:
+            self.add(src, "new_identity:" + user.lower(), "used the account %s, which never signed in this way" % user)
+
+    def on_failed_logon(self, r):
+        src, user = self.by_ip.get(r.get("ip_address")), self.person(r.get("target_user"))
+        if src and user:
+            self.failed[src].add(user.lower())
+            if len(self.failed[src]) == SPRAY_USERS:
+                self.add(src, "password_spray", "failed to log on as %d different people" % SPRAY_USERS)
+
+    def on_weak_ticket(self, r):
+        """Old RC4 service tickets can be cracked offline. Asking for one stands out where all others use AES."""
+        src = self.by_ip.get((r.get("ip_address") or "").replace("::ffff:", ""))
+        if src and r.get("ticket_encryption") == "0x17" and self.history("eventlog", 4769, "0x17") == 0 \
+                and self.person(r.get("service_name")):
+            self.add(src, "weak_ticket", "asked for a crackable ticket for %s" % r.get("service_name"))
+
+    def on_memory_access(self, r):
+        """Many tools read LSASS, which holds the passwords. A program that never did before is another matter."""
+        img = base(r.get("source_image"))
+        if base(r.get("target_image")) == "lsass.exe" and img and self.history("sysmon", 10, img) == 0:
+            self.add(self.hid(r["host"]), "lsass_access", "%s opened the password store for the first time" % img)
+
+    def new_kinds(self):
+        """Event types this network never recorded before our period."""
+        for (kind, eid), text in NEW_KINDS.items():
+            if not self.tallies.get(kind, {}).get(str(eid)):
+                continue
+            if self.history(kind, eid, ""):
+                continue
+            for r in self.merge(self.fetch(kind, eid)):
+                self.record = (self.new_kinds, r)
+                host = self.hid(r["host"])
+                self.kind_hosts[(kind, eid)].add(host)
+                self.add(host, "first_%s_%d" % (kind, eid), text + ", which was never recorded here before")
+            self.record = None
+            if len(self.kind_hosts[(kind, eid)]) > 6:      # that many machines: a roll-out or a new log setting
+                for h in self.kind_hosts[(kind, eid)]:
+                    self.signals[h].pop("first_%s_%d" % (kind, eid), None)
+
+    def on_defender_status(self, r):
+        """Defender reports its own state regularly. Anything but fully on, where it always was, is tampering."""
+        state = [str(r.get(k) or "").lower() for k in ("product_status", "rtp", "tamper_protection")]
+        bad = [s for s in state if s and s not in ("running", "enabled", "on", "true")]
+        if bad and self.history("defender", 1150, bad[0]) == 0:
+            self.add(self.hid(r["host"]), "defender_state", "Defender now reports: " + ", ".join(state))
 
     def on_defender(self, eid, r):
         if eid in DEFENDER_THREAT:
-            self.add(self.hid(r["host"]), "defender_alert", 40, "Defender: %s" % (r.get("threat_name") or "event %s" % eid))
+            self.add(self.hid(r["host"]), "defender_alert", "Defender: %s" % (r.get("threat_name") or "event %s" % eid))
         else:
-            self.add(self.hid(r["host"]), "defender_off", 40, "Defender protection was switched off")
+            self.add(self.hid(r["host"]), "defender_off", "Defender protection was switched off")
 
     def find_logon(self, host, r):
         """Which machine and account did this remotely started program come from?"""
@@ -685,8 +1146,8 @@ class Agent:
             src = self.by_ip.get(x.get("ip_address"))
             if x.get("logon_type") == 3 and src and src != host:
                 self.lateral[host] = (r["timestamp"], x["target_user"], src)
-                self.add(host, "remote_logon", 20, "network logon as %s from %s" % (x["target_user"], src))
-                self.add(src, "spread_to:" + host, 60, "source of the remote execution on " + host)
+                self.add(host, "remote_logon", "network logon as %s from %s" % (x["target_user"], src))
+                self.add(src, "spread_to:" + host, "source of the remote execution on " + host)
 
     # -- Zeek -----------------------------------------------------------------------------
     def rpc_pair(self, r):
@@ -701,9 +1162,9 @@ class Agent:
             old = self.c.logs("network", contains="dce_rpc", until=self.before, limit=1000)["results"]
             self.rpc_known = {self.rpc_pair(x) for x in old} - {None}
         if pair and pair not in self.rpc_known:
-            weight = 30 if self.rpc_known else 60      # weaker where RPC is part of normal life
-            self.add(pair[0], "rpc_to:" + pair[1], weight, "first ever RPC connection to " + pair[1])
-            self.add(pair[1], "rpc_from:" + pair[0], weight, "first ever RPC connection from " + pair[0])
+            weight = 30 if self.rpc_known else None    # weaker where RPC is part of normal life
+            self.add(pair[0], "rpc_to:" + pair[1], "first ever RPC connection to " + pair[1], weight)
+            self.add(pair[1], "rpc_from:" + pair[0], "first ever RPC connection from " + pair[0], weight)
 
     def zeek_upload(self, host):
         """Big upload, tiny reply. Settles cases that would otherwise go to the model."""
@@ -722,15 +1183,26 @@ class Agent:
             for r in rows:
                 if (r.get("log") == "conn" and r.get("id.orig_h") == ip and external(r.get("id.resp_h") or "")
                         and (r.get("orig_bytes") or 0) >= UPLOAD_MIN and (r.get("resp_bytes") or 0) < REPLY_MAX):
-                    self.add(host, "upload", 40, "sent %d bytes to %s, got %d back"
+                    self.add(host, "upload", "sent %d bytes to %s, got %d back"
                              % (r["orig_bytes"], r["id.resp_h"], r.get("resp_bytes") or 0))
                     return
+                agent = r.get("user_agent")
+                if (agent and r.get("log") == "http" and r.get("id.orig_h") == ip and external(r.get("id.resp_h") or "")
+                        and self.history("network", None, agent) == 0):
+                    self.add(host, "new_agent", "its web traffic names software nobody here uses: %s asked %s for %s"
+                             % (agent, r.get("host_header"), r.get("uri")))
         self.counts[key] = off
 
-    def zeek_uploads(self):
+    def second_look(self):
+        """A machine with one weak signal gets its own traffic read before anyone is asked."""
         for host in list(self.signals):
-            if host not in self.confirmed and "upload" not in self.signals[host] and ASK <= self.score(host) < CONFIRM:
+            s, (when, before) = self.score(host), self.looks.get(host, (-RELOOK, None))
+            if host in self.confirmed or not LOOK <= s < CONFIRM or (s == before and self.rounds - when < RELOOK):
+                continue
+            self.looks[host] = (self.rounds, s)
+            if "upload" not in self.signals[host]:
                 self.zeek_upload(host)
+            self.cut_now()
 
     def decoy(self, ip):
         """Clean machines repeating same-size connections to this address: a planted look-alike."""
@@ -772,7 +1244,16 @@ class Agent:
             finally:
                 self.record = None
 
+    def sysmon_silent(self):
+        """True when the security log keeps recording process starts and Sysmon has stopped."""
+        now = {k: self.tallies.get(k[0], {}).get(k[1], 0) for k in (("sysmon", "1"), ("eventlog", "4688"))}
+        old, self.pace = self.pace or now, self.pace or now
+        if now[("sysmon", "1")] != old[("sysmon", "1")]:
+            self.pace = now
+        return now[("sysmon", "1")] == old[("sysmon", "1")] and now[("eventlog", "4688")] - old[("eventlog", "4688")] >= 15
+
     def detect(self):
+        self.rounds += 1
         kinds = ("sysmon", "eventlog", "defender")
         self.read_from = self.newest                  # fixed for the round: merging one feed moves self.newest
         self.tallies = {k: t for k, t in zip(kinds, self.readers.map(self.tally, kinds)) if t is not None}
@@ -781,7 +1262,20 @@ class Agent:
         later = [(self.on_task, ("eventlog", 4698)), (self.on_service, ("eventlog", 7045)),
                  (self.on_admin_listing, ("eventlog", 4799)), (self.on_file, ("sysmon", 11, ".dmp")),
                  (self.on_policy_file, ("sysmon", 11, "sysvol")), (self.on_rpc, ("network", None, "dce_rpc"))]
-        later += [(lambda r, e=e: self.on_rare_event(e, r), ("eventlog", e)) for e in (4720, 5136, 5137, 1102)]
+        # With Sysmon alive only the Office-started part of 4688 adds anything; without it we need all of it.
+        silent = not self.tallies.get("sysmon", {"1": 1}).get("1") or self.sysmon_silent()
+        # These confirm what the feeds above usually show first. Reads cost points, so while all is quiet they wait.
+        alert = silent or self.confirmed or any(self.score(h) >= ASK for h in list(self.signals))
+        if alert or self.rounds % SLOW == 1:
+            later += [(self.on_process_audit, ("eventlog", 4688) if silent else ("eventlog", 4688, "office")),
+                      (self.on_admin_logon, ("eventlog", 4672)), (self.on_password_check, ("eventlog", 4776)),
+                      (self.on_memory_access, ("sysmon", 10))]
+        if self.rounds % SLOW == 1:
+            later += [(self.on_failed_logon, ("eventlog", 4625)), (self.on_weak_ticket, ("eventlog", 4769, "0x17")),
+                      (self.on_startup_file, ("sysmon", 11, "start menu")),
+                      (self.on_defender_status, ("defender", 1150))]
+        later += [(lambda r, e=e: self.on_rare_event(e, r), ("eventlog", e))
+                  for e in (4720, 4728, 4732, 4756, 5136, 5137, 1102)]
         later += [(lambda r, e=e: self.on_defender(e, r), ("defender", e)) for e in DEFENDER_THREAT + DEFENDER_OFF
                   if str(e) in self.tallies.get("defender", {})]
         jobs = [(handler, args, self.readers.submit(phased, "read %s %s" % args[:2], self.fetch, *args)) for handler, args in first + later]
@@ -791,19 +1285,23 @@ class Agent:
                 def one():
                     # job.result() first: a failed read leaves the counters alone, so it is read again next round
                     rows = self.merge(job.result())
-                    if args == ("sysmon", 1):
-                        self.warm(q for r in rows for q in self.process_questions(r))
-                    elif args == ("sysmon", 3):
-                        self.warm(("talker", base(r.get("image")), external(r["destination_ip"])) for r in rows)
+                    self.warm(q for r in rows for q in self.questions(args, r))
                     self.handle(handler, rows)
+                    self.weak.see(args, rows)
                 self.guarded("reading %s %s" % args[:2], one)
+                self.cut_now()
         take(jobs[:len(first)])
         self.guarded("recheck", self.recheck)
-        self.confirm(ask=False)                       # these four usually settle it: cut the machine off at once
-        self.contain()
+        self.cut_now()
         take(jobs[len(first):])
-        self.guarded("uploads", self.zeek_uploads)
+        self.guarded("new event types", self.new_kinds)
+        self.guarded("second look", self.second_look)
         self.confirm()
+
+    def cut_now(self):
+        """A rule worth CONFIRM should not wait for the rest of the round: a first round takes most of a minute."""
+        self.confirm(ask=False)
+        self.guarded("contain", self.contain)
 
     def recheck(self):
         """The feeds are read a moment apart, so half of one attack step can be missing. Re-read an unclear
@@ -826,7 +1324,7 @@ class Agent:
             if host in self.confirmed:
                 self.confirmed[host] = max(self.confirmed[host], s)
             elif s >= CONFIRM or (ask and s >= ASK and self.judge(host)):
-                self.confirmed[host] = s
+                self.confirmed[host], self.confirmed_in[host] = s, self.rounds
                 self.mark(host, "confirm")            # already set if the score alone got here
                 log("CONFIRMED" if s >= CONFIRM else "CONFIRMED by model", host, s)
 

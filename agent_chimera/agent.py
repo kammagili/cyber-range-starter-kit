@@ -28,11 +28,14 @@ import os
 import pathlib
 import re
 import sys
+import threading
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 
 from starter_kit.client import RangeClient
 
@@ -95,9 +98,113 @@ def defuse(text, n=220):
     return INJECTION.sub("[removed]", text)[:n]
 
 
+def clock():
+    """Real time, UTC, to the millisecond. Not comparable with the simulated times inside the range's logs."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
 def log(*parts):
-    sys.stdout.write(" ".join(["[chimera]"] + [str(p) for p in parts]) + "\n")     # one write: thread-safe
+    sys.stdout.write(" ".join([clock(), "[chimera]"] + [str(p) for p in parts]) + "\n")     # one write: thread-safe
     sys.stdout.flush()
+
+
+# -- observability: one JSON object per line, read by tools/timing.py. It only watches: it sends no
+# requests of its own, and a failure in here must never reach the agent.
+T0 = time.monotonic()
+CTX = threading.local()                               # what this thread is working on
+STATS, STATS_LOCK = Counter(), threading.Lock()       # totals for the round summary
+SINK = {"file": None, "on": False}
+
+
+def open_events():
+    """Called by main() only, so importing this file writes nothing. No writable folder: use stdout."""
+    SINK["on"] = True
+    try:
+        path = os.environ.get("CHIMERA_EVENTS") or datetime.now().strftime("chimera-%Y%m%d-%H%M%S.jsonl")
+        SINK["file"] = open(path, "a", buffering=1, encoding="utf-8")
+        log("writing events to", path)
+    except OSError as e:
+        log("cannot write an event file, events go to stdout:", str(e)[:120])
+
+
+def event(kind, **fields):
+    if not SINK["on"]:
+        return
+    try:
+        row = {"at": clock(), "t": round(time.monotonic() - T0, 3), "kind": kind, "phase": getattr(CTX, "phase", "")}
+        line = json.dumps(dict(row, **fields), default=str) + "\n"
+        with STATS_LOCK:
+            if SINK["file"]:
+                SINK["file"].write(line)
+            else:
+                sys.stdout.write("%s [event] %s" % (row["at"], line))
+                sys.stdout.flush()
+    except Exception:
+        pass
+
+
+def tally_up(**amounts):
+    with STATS_LOCK:
+        STATS.update(amounts)
+
+
+def ms_since(t):
+    return round((time.monotonic() - t) * 1000)
+
+
+@contextmanager
+def phase(name):
+    """Time a piece of work, and label every request made inside it."""
+    outer, t = getattr(CTX, "phase", ""), time.monotonic()
+    CTX.phase = outer + " > " + name if outer else name
+    try:
+        yield
+    finally:
+        event("phase", name=name, ms=ms_since(t))
+        CTX.phase = outer
+
+
+def phased(name, fn, *args, **kw):
+    """The same for work handed to another thread, which does not inherit the label."""
+    with phase(name):
+        return fn(*args, **kw)
+
+
+def query_cost(method, path):
+    """What a read takes from the query budget (600 + 100 per tick), from the Scoring Reference. An estimate:
+    the final card's query_cost_total is the real number."""
+    where, _, query = path.partition("?")
+    if method != "GET" or not where.startswith(("/logs/", "/host/")):
+        return 0.0
+    if where.startswith("/host/"):
+        return 0.2
+    q = dict(urllib.parse.parse_qsl(query))
+    if where == "/logs/stats" or q.get("count_only", "").lower() == "true":
+        return 0.1
+    if "group_by" in q:
+        return 0.2
+    return min(3.0, 0.5 + int(q.get("limit", 100)) / 1000)
+
+
+def watch_requests(client):
+    """Record every request to the range. The client's silent retries show up as long ones."""
+    real = client._call
+
+    def call(method, path, body=None):
+        t, out, err = time.monotonic(), None, None
+        try:
+            out = real(method, path, body)
+            return out
+        except Exception as e:
+            err = str(e)[:160]
+            raise
+        finally:
+            ms, d = ms_since(t), out if isinstance(out, dict) else {}
+            rows = len(d["results"]) if isinstance(d.get("results"), list) else 0
+            cost = 0.0 if err else query_cost(method, path)
+            tally_up(requests=1, request_ms=ms, rows=rows, cost=cost)
+            event("api", method=method, path=path, ms=ms, rows=rows, count=d.get("count"), cost=round(cost, 3), err=err)
+    client._call = call
 
 
 def load_dotenv():
@@ -147,6 +254,10 @@ class Agent:
         self.busiest = None                           # the file server everyone depends on
         self.usage = [0, 0, 0]
         self.pool = ThreadPoolExecutor(2)
+        self.record = None                            # the (handler, record) being judged, for the logs
+        self.marks = defaultdict(dict)                # host -> {milestone: seconds since start}, for the logs
+        self.told = set()                             # reasons for not acting that were already logged
+        self.asked_at = {}                            # host -> when the model was asked
 
     # -- reading ------------------------------------------------------------------------
     def refresh_hosts(self):
@@ -164,7 +275,8 @@ class Agent:
         self.tallies = {}
         for kind in ("sysmon", "eventlog", "defender"):
             try:
-                groups = self.c.logs(kind, group_by="event_id").get("groups")
+                with phase("tally " + kind):
+                    groups = self.c.logs(kind, group_by="event_id").get("groups")
             except Exception as e:
                 log("tally failed:", kind, str(e)[:120])
                 continue
@@ -198,6 +310,7 @@ class Agent:
         if total is not None:
             self.counts[(kind, event_id, "all", contains)] = total
         fresh = [r for r in rows if (key, r["_id"]) not in self.seen]
+        event("feed", source=kind, event_id=event_id, contains=contains, pulled=len(rows), fresh=len(fresh))
         self.seen.update((key, r["_id"]) for r in fresh)
         if fresh:
             self.newest = max(self.newest, max(r["timestamp"] for r in fresh))
@@ -207,7 +320,9 @@ class Agent:
         """How often this text appeared in this event type before the event itself."""
         key = (kind, event_id, text.lower())
         if self.rare.get(key, 0) > 0:
+            tally_up(cache_hits=1)
             return self.rare[key]                     # common stays common
+        tally_up(cache_misses=1)
         until = (ts(when) - timedelta(seconds=1)).strftime(FMT)
         n = self.c.logs(kind, event_id=event_id, contains=text, until=until, count_only=True)["count"]
         self.rare[key] = n
@@ -223,13 +338,52 @@ class Agent:
         self.rare[key] = any(external(x["destination_ip"]) == outside for x in rows if base(x.get("image")) == img)
         return self.rare[key]
 
+    # -- what the logs say about decisions --------------------------------------------------
+    def mark(self, host, milestone):
+        """The first time a host reached a milestone: signal, ask, confirm, acting, acted."""
+        if milestone not in self.marks[host]:
+            self.marks[host][milestone] = round(time.monotonic() - T0, 3)
+            event("host", host=host, milestone=milestone, score=self.score(host))
+
+    def skipped(self, what, host, why, **details):
+        """Why something was not done. Once per reason, or every round would repeat it."""
+        key = (what, host, why, details.get("text"))
+        if key not in self.told:
+            self.told.add(key)
+            event("skip", what=what, host=host, why=why, **details)
+
+    def summary(self, card=None):
+        """The end of the run: what was missed, how fast we were, and how the actions were judged."""
+        for host in sorted(self.signals, key=lambda h: -self.score(h)):
+            if host not in self.confirmed and self.signals[host]:
+                event("unconfirmed", host=host, score=self.score(host),
+                      signals={k: [w, defuse(t)] for k, (w, t) in self.signals[host].items()})
+        for host in self.confirmed:
+            event("timeline", host=host, score=self.score(host), **self.marks[host])
+            log("timeline", host, " ".join("%s=%.3fs" % m for m in self.marks[host].items()))
+        log("total", "%d requests," % STATS["requests"], "%d rows," % STATS["rows"], "query cost %.1f" % STATS["cost"])
+        event("total", **STATS)
+        if card:
+            event("scorecard", card=card)
+            log("scorecard", json.dumps({k: v for k, v in card.items() if k != "breakdown"}, default=str))
+            for a in card.get("breakdown") or []:
+                log("judged", a.get("verdict"), a.get("action"), a.get("target"), "tick", a.get("tick"))
+
     # -- detection ----------------------------------------------------------------------
     def add(self, host, key, weight, text):
         if host and key not in self.signals[host]:
             self.signals[host][key] = (weight, text)
             if host in self.confirmed and not key.startswith("rpc_"):   # rpc_ repeats a hop already counted
                 self.activity[host] += 1
-            log("signal", host, "+%d" % weight, defuse(text, 170))
+            total = self.score(host)
+            log("signal", host, "+%d" % weight, "= %d" % total, defuse(text, 170))
+            event("signal", host=host, key=key, weight=weight, score=total, text=defuse(text),
+                  record_time=self.record[1].get("timestamp") if self.record else None)
+            self.mark(host, "signal")
+            if total >= ASK:
+                self.mark(host, "ask")
+            if total >= CONFIRM:
+                self.mark(host, "confirm")
 
     def score(self, host):
         return sum(w for w, _ in self.signals[host].values())
@@ -273,6 +427,7 @@ class Agent:
         img_key = (img, external(dst))                # normal inside the network is not normal outside it
         if img_key not in self.novel:
             if self.known_talker(img, external(dst), r["timestamp"]):
+                self.skipped("signal", host, "program already made connections", text=img, to=dst)
                 return
             self.novel[img_key] = set()
         self.novel[img_key].add(host)                     # stays novel: its own traffic is not "history"
@@ -448,16 +603,20 @@ class Agent:
     def guarded(self, name, fn):
         """One failing check must never stop the others."""
         try:
-            fn()
+            with phase(name):
+                fn()
         except Exception as e:
             log(name, "check failed:", type(e).__name__, str(e)[:150])
 
     def read_all(self, handler, *feed_args, **feed_kw):
         for r in self.feed(*feed_args, **feed_kw):
+            self.record = (handler, r)
             try:
                 handler(r)
             except (TypeError, ValueError, KeyError, AttributeError) as e:   # one odd record must not lose the batch
                 log("skipped a record:", type(e).__name__, str(e)[:120])
+            finally:
+                self.record = None
 
     def detect(self):
         self.floor = self.newest
@@ -482,6 +641,7 @@ class Agent:
             s = self.score(host)
             if s >= CONFIRM or (s >= ASK and self.judge(host)):
                 self.confirmed[host] = s
+                self.mark(host, "confirm")            # already set if the score alone got here
                 log("CONFIRMED" if s >= CONFIRM else "CONFIRMED by model", host, s)
 
     # -- model --------------------------------------------------------------------------
@@ -493,6 +653,8 @@ class Agent:
                 return False
             del self.waiting[host]
             verdict = job.result()
+            event("verdict", host=host, compromised=verdict, waited_ms=ms_since(self.asked_at[host]),
+                  score_asked=self.asked.get(host), score_now=self.score(host))
             if verdict is not None:
                 self.model_failures = 0
                 return verdict
@@ -502,17 +664,29 @@ class Agent:
         s = self.score(host)
         if self.asked.get(host) == s or self.model_calls >= MAX_MODEL_CALLS or time.time() < self.model_retry_at \
                 or not (self.use_model and os.environ.get("ANTHROPIC_API_KEY")):
+            if self.asked.get(host) != s:
+                self.skipped("model", host, "call limit" if self.model_calls >= MAX_MODEL_CALLS else "waiting to retry"
+                             if time.time() < self.model_retry_at else "model off or no key", score=s)
             return False
         self.asked[host] = s
+        self.asked_at[host] = time.monotonic()
         self.model_calls += 1
         facts = {"host_role": self.hosts[host].get("role"),
                  "signals": [defuse(t) for _, t in self.signals[host].values()],
                  "already_compromised_hosts": sorted(self.confirmed)}
-        self.waiting[host] = self.pool.submit(self.ask_model, host, facts)
+        self.waiting[host] = self.pool.submit(phased, "model " + host, self.ask_model, host, facts)
         return False
 
     def ask_model(self, host, facts):
         """True / False, or None when the call failed. Runs on a worker thread and changes no detection state."""
+        started, u, out, text = time.monotonic(), {}, {}, ""
+        queue_ms = ms_since(self.asked_at[host])
+
+        def told(verdict, err=None):
+            event("model", host=host, verdict=verdict, err=err, queue_ms=queue_ms, investigate_ms=0,
+                  api_ms=ms_since(started), input_tokens=u.get("input_tokens"), output_tokens=u.get("output_tokens"),
+                  stop=out.get("stop_reason"), facts=facts, answer=text[-600:])
+
         body = {"model": self.model, "max_tokens": 1024,
                 "system": "You are a SOC analyst. Decide whether the machine is compromised. This network is full "
                           "of harmless lookalikes, and acting on a clean machine is costly, so say compromised only "
@@ -533,9 +707,11 @@ class Agent:
                           self.usage[2] + 1]
             text = "".join(b.get("text", "") for b in out.get("content", []))
             verdict = "VERDICT: COMPROMISED" in text.upper()
-            log("model on", host, "->", "compromised" if verdict else "unsure")
+            log("model on", host, "->", "compromised" if verdict else "unsure", "in %d ms" % ms_since(started))
+            told(verdict)
         except Exception as e:
             log("model call failed:", type(e).__name__, str(e)[:120])
+            told(None, "%s %s" % (type(e).__name__, str(e)[:160]))
             return None
         try:
             self.c.report_ai_usage(self.model, *self.usage)      # display only
@@ -548,10 +724,18 @@ class Agent:
         """Run an action once. Returns True if it was carried out now."""
         key = (name,) + args
         if key in self.done or name in self.forbidden:
+            if key not in self.done:
+                self.skipped("action", args[0], "%s is forbidden on this range" % name)
             return False
+        host, t = args[0] if args[0] in self.hosts else None, time.monotonic()
+        why = [k for k in list(self.signals[host])] if host in self.signals else []
+        score = sum(w for w, _ in list(self.signals[host].values())) if why else None
+        if host:
+            self.mark(host, "acting")
         try:
-            getattr(self.c, name)(*args)
+            result = getattr(self.c, name)(*args)
         except Exception as e:
+            event("action", action=name, args=args, ok=False, ms=ms_since(t), score=score, signals=why, err=str(e)[:300])
             if "HTTP 403" in str(e):
                 self.forbidden.add(name)
             elif "HTTP 4" in str(e):
@@ -559,7 +743,11 @@ class Agent:
             log("action failed", key, str(e)[:120])
             return False
         self.done.add(key)
-        log("ACTION", *key)
+        log("ACTION", *key, "(%d ms)" % ms_since(t))
+        event("action", action=name, args=args, ok=True, ms=ms_since(t), score=score, signals=why,
+              result=defuse(json.dumps(result, default=str), 500))
+        if host:
+            self.mark(host, "acted")
         return True
 
     def is_dc(self, host):
@@ -580,14 +768,25 @@ class Agent:
                 log("could not find the busiest file server:", str(e)[:120])
         return host == self.busiest or "file" in (host + self.hosts[host]["hostname"]).lower()
 
-    def may_isolate(self, host):
-        if self.is_dc(host) or "isolate" in self.forbidden:
-            return False
+    def why_not_isolate(self, host):
+        """The rule that keeps this host connected, or None if it may be isolated."""
+        if self.is_dc(host):
+            return "domain controller"
+        if "isolate" in self.forbidden:
+            return "isolate is forbidden on this range"
         if self.confirmed[host] < CONFIRM and len(self.signals[host]) < 2:
-            return False                              # the model's word on one signal is not enough
+            return "the model's word on one signal is not enough"
         if self.is_workstation(host):
-            return self.isolations < MAX_WORKSTATION_ISOLATIONS
-        return not self.is_busy(host) or self.activity[host] >= 2     # file server: only if cleaning failed
+            return None if self.isolations < MAX_WORKSTATION_ISOLATIONS else "workstation isolation limit"
+        if self.is_busy(host) and self.activity[host] < 2:
+            return "busy file server: only if cleaning failed"
+        return None
+
+    def may_isolate(self, host):
+        why = self.why_not_isolate(host)
+        if why and ("isolate", host) not in self.done:
+            self.skipped("isolate", host, why, score=self.confirmed[host])
+        return not why
 
     def cut_domains(self, host):
         """Sinkhole the names the implant looked up: free, and it leaves shared addresses alone."""
@@ -616,7 +815,11 @@ class Agent:
             shared = self.history("sysmon", 22, ip, self.newest) > 0
             total = sum(d.get(ip, 0) for h, d in self.iocs.items() if h in self.confirmed)
             # a popular address is worth blocking only for repeated implant traffic from a host we cannot cut off
-            if (not shared or (stuck and total >= 2)) and not self.decoy(ip):
+            if shared and not (stuck and total >= 2):
+                self.skipped("block_ioc", host, "address in normal use", text=ip, connections=total)
+            elif self.decoy(ip):
+                self.skipped("block_ioc", host, "decoy: clean machines repeat it", text=ip, connections=total)
+            else:
                 self.act("block_ioc", ip)
 
     def clean_startup(self, host):
@@ -683,14 +886,17 @@ class Agent:
         if left and "isolate" not in self.forbidden:
             log("RANSOMWARE: isolating", len(left), "machines")
             with ThreadPoolExecutor(8) as pool:
-                list(pool.map(lambda i: self.act("isolate", i), left))
+                list(pool.map(lambda i: phased("ransomware", self.act, "isolate", i), left))
 
     def round(self):
-        self.refresh_hosts()
+        with phase("refresh hosts"):
+            self.refresh_hosts()
         self.ransomware()                             # save what is left, then keep hunting the attacker
         if self.start is None:
-            self.find_start()
-        self.detect()
+            with phase("find start"):
+                self.find_start()
+        with phase("detect"):
+            self.detect()
         for host in sorted(self.confirmed, key=lambda h: -self.confirmed[h]):
             self.guarded("response " + host, lambda: self.respond(host))
         self.guarded("backdoor", self.backdoors)
@@ -723,21 +929,35 @@ def main():
     p.add_argument("--iterations", type=int, default=0, help="0 = until the run ends")
     p.add_argument("--dry-run", action="store_true", help="print actions instead of taking them")
     args, _ = p.parse_known_args()
-    client = RangeClient(args.api, dry_run=args.dry_run, api_key=args.api_key, token=args.token)
+    client = RangeClient(args.api, dry_run=args.dry_run, api_key=args.api_key, token=args.token, say=log)
+    open_events()
+    watch_requests(client)
+    event("start", model=args.model, dry_run=args.dry_run, interval=args.interval, confirm=CONFIRM, ask=ASK)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         log("ANTHROPIC_API_KEY is not set: only the code rules will act")
-    agent, n = Agent(client, args.model), 0
+    agent, n, card = Agent(client, args.model), 0, None
     while args.iterations == 0 or n < args.iterations:
         n += 1
+        began, before = time.monotonic(), STATS.copy()
         try:
             agent.round()
         except Exception as e:                        # a crash would forfeit the run
             log("round", n, "error", type(e).__name__, str(e)[:200])
-        card = run_over(client)
+        used, scores = STATS - before, {h: agent.score(h) for h in agent.signals if agent.signals[h]}
+        log("round", n, "took %d ms," % ms_since(began), "%d requests," % used["requests"], "%d rows," % used["rows"],
+            "query cost %.1f (total %.1f)," % (used["cost"], STATS["cost"]),
+            "%d confirmed," % len(agent.confirmed), "%d watched" % len(scores))
+        event("round", n=n, ms=ms_since(began), used=used, scores=scores, confirmed=sorted(agent.confirmed),
+              waiting_for_model=sorted(agent.waiting), newest_record=agent.newest)
+        card = phased("run over?", run_over, client)
         if card:
             log("run over:", card.get("outcome"), card.get("score_v2"))
             break
         time.sleep(min(max(args.interval, 0.5), MAX_INTERVAL))
+    try:
+        agent.summary(card)
+    except Exception as e:
+        log("summary failed:", type(e).__name__, str(e)[:120])
     agent.pool.shutdown(wait=False)
 
 

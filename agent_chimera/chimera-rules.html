@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chimera detection rules</title>
+<meta name="claude:search" content="A reference of the 26 detection rules used by Chimera, a cyber-range defender agent. Each rule is a bar showing its points and opens to explain what it means, what triggers it and which log it reads. Readers can tick rules to add up a machine's score. Bold blocks in blue, yellow and one neutral tone.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#f1f3f5);--soft:light-dark(#eef0f2,#1c2229);--mid:light-dark(#56606b,#a4aeb9);--line:light-dark(#c9ced4,#39424c);
+--fix:light-dark(#101418,#e6e9ec);--onfix:light-dark(#ffffff,#101418);--hist:light-dark(#1f5fd0,#7fb0ff);--onhist:light-dark(#ffffff,#0b1626);--ai:#ffd84a;--onai:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}.lead{font-size:18px}.note{color:var(--mid);font-size:14px}
+:focus-visible{outline:3px solid var(--hist);outline-offset:2px}
+.k{display:inline-block;padding:2px 9px;border-radius:4px;font-size:14px;font-weight:700;white-space:nowrap}
+.fix{background:var(--fix);color:var(--onfix)}.hist{background:var(--hist);color:var(--onhist)}.ai{background:var(--ai);color:var(--onai)}
+.try{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:34px;align-items:start;margin-top:26px}
+button{font:700 14px Manrope,system-ui,sans-serif;color:inherit;cursor:pointer}
+.plain{min-height:44px;padding:6px 14px;border:2px solid var(--ink);background:none;border-radius:5px}
+.rule{border-top:1px solid var(--line)}.rule:last-child{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center}
+.pick{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;padding:0}
+.pick::before{content:"";width:20px;height:20px;border:2px solid var(--ink);border-radius:3px}
+.pick[aria-pressed=true]::before{background:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.open{display:grid;grid-template-columns:minmax(0,1fr) 34% 22px;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 6px 6px 2px;border:0;background:none;text-align:left;font-size:15px;line-height:1.3}
+.open:hover{background:var(--soft)}
+.pts{display:flex;align-items:center;gap:8px;font-weight:800}.pts i{height:18px;border-radius:2px;flex:none}
+.chev{width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px auto 0}
+.open[aria-expanded=true] .chev{transform:rotate(225deg);margin-top:4px}
+.more{background:var(--soft);border-radius:5px;margin:2px 0 14px 44px;padding:16px 18px}
+.more p{margin:0 0 12px;font-size:16px}
+dl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:7px 12px;margin:0;font-size:14px;line-height:1.45}dt{font-weight:700}dd{margin:0}
+.panel{background:var(--soft);padding:22px;border-radius:6px}
+@media(min-width:861px){.panel{position:sticky;top:20px}}
+.g{position:relative;padding-top:30px;margin-top:14px}
+.zone{display:flex;height:76px;border-radius:5px;overflow:hidden}.z0{background:var(--line);opacity:.55}.z1{background:var(--ai)}.z2{background:var(--bg);box-shadow:inset 0 0 0 2px var(--fix)}
+.bar{position:absolute;left:0;top:46px;height:44px;display:flex;transition:width .2s}
+.bar i{font-style:normal;font-weight:800;font-size:15px;display:grid;place-items:center;border-right:2px solid var(--bg);overflow:hidden}
+.tick{position:absolute;top:0;font-size:14px;font-weight:700;transform:translateX(-50%)}
+.res{border-radius:5px;padding:16px;margin:18px 0 12px;border:2px solid var(--ink)}.res b{display:block;font-size:21px;line-height:1.25}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.try{grid-template-columns:minmax(0,1fr)}.panel{order:-1}}
+@media(max-width:560px){.open{grid-template-columns:minmax(0,1fr) 27% 18px;gap:8px}.more{margin-left:0;padding:14px}.pick{width:36px}.row{grid-template-columns:36px minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:1px}dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main><div class="in">
+<h1>Chimera detection rules</h1>
+<p class="lead">Each rule adds points to one machine when its logs show something suspicious. Open a rule to see what it means. Tick rules to add up a score.</p>
+<p><span class="k hist">History rules</span> fire only on something new to this network. <span class="k fix">Fixed checks</span> look for the same thing on any network.</p>
+<div class="try">
+<div><div class="btns" style="margin-bottom:12px"><button class="plain" id="all">Expand all</button></div><div id="list"></div></div>
+<div class="panel"><h2>Score for one machine</h2><div class="g" id="sim"></div><div class="res" id="res" aria-live="polite"></div>
+<div class="btns"><button class="plain" id="ex">Run 02 example</button><button class="plain" id="clear">Clear</button></div>
+<p class="note" style="margin:14px 0 0">The example is what the agent saw on the first infected machine in recorded run 02.</p></div>
+</div>
+<p class="note" style="margin-top:22px">“History” means logs from before the watched period, which starts at least 14 hours before the agent’s first look. A rule normally counts once per machine. New programs, startup entries, risky-command types and remote-control links count once for each different one. Live results cover the 7 completed runs in chimera-runs/2026-12-23_1551, made with the version before 331fa59. Rules are described from agent.py at 331fa59.</p>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// name, points, h history / f fixed, meaning, trigger, log, note, live runs, index of rule it depends on
+const R=[
+["Program swept 8 internal machines",70,"h","One program is knocking on many doors inside the network. Attackers do this to find the next machine to break into.","One running program reaches 8 different internal addresses on file sharing, remote desktop or remote management ports. The program must never have connected internally before.","Sysmon 3, network connection","Ports: 135, 139, 445, 3389, 5985, 5986.",0],
+["Program connected outside for the first time",60,"h","A program that never used the internet here is now talking to an outside address. Malware does this to reach its operator.","No outside connection by that program name exists in history.","Sysmon 3, network connection","If the program shows up on more than 6 machines it is treated as ordinary software and the points are removed, unless it can run scripts.",7],
+["New startup entry where they are rare",60,"h","Something was set to run every time a user signs in. Attackers do this so their program survives a restart.","A Run or RunOnce registry key is written, and history holds 8 or fewer such writes. On a machine already confirmed, any such write counts.","Sysmon 13, registry write","The agent also remembers the entry’s name, so it can remove exactly that one.",5],
+["Remote tool started a never-seen program",60,"h","A program was started here from another machine, using Windows remote administration. This is a common way to spread.","The parent is a remote execution tool such as WMI, PsExec or WinRM, and what it started never appears in history.","Sysmon 1, process started","The agent then looks for the logon behind it, to find the source machine.",0],
+["Listed admins on 8 machines",60,"f","One machine asked many others who their administrators are. Attackers do this to choose whose account to steal.","The same machine lists local administrators on 8 different machines.","Windows event 4799","The points go to the machine that asked, not the ones that answered.",0],
+["File placed in a domain policy",60,"h","A file was put where domain policies live. Every machine reads that place, so one file can run everywhere, including ransomware.","A file is created in a policy folder on the domain share, and history has no file created in that share.","Sysmon 11, file created","",0],
+["Was the source of a remote start elsewhere",60,"f","This machine launched the suspicious remote program found on another one, so it is probably infected too.","A matching logon on the target points back to this machine.","Windows event 4624, logon","Only follows “Remote tool started a never-seen program” on the other machine. It counts once per target.",0],
+["Shell running under another name",50,"f","A command shell was copied and renamed so it looks like something harmless.","The command line starts with powershell, pwsh or cmd, but the program file has a different name.","Sysmon 1, process started","",0],
+["Risky command never seen here",50,"h","A command typical of break-ins was run: hiding its contents, downloading files, stealing passwords, deleting backups or turning off defences.","The command matches one of those 5 patterns, and the matching text never appears in history.","Sysmon 1, process started","Each of the 5 types can add 50 points.",0],
+["Scheduled task created by a person",50,"h","A task was set to run later or repeatedly. The system normally creates these, so one made by a user account stands out.","The account that created the task has never created one in history.","Windows event 4698","The agent remembers the task’s name for removal.",0],
+["Service runs a never-seen program",50,"h","A new background service starts a program from a folder ordinary users can write to. Real software rarely installs services there.","A service is installed from such a folder, and its program name never appears in earlier service installs.","Windows event 7045","Folders include Users, Temp and ProgramData.",0],
+["Memory dump written to a new place",50,"h","A copy of a program’s memory was saved to disk. Attackers dump memory to pull passwords out of it.","A .dmp file is created with a file name never seen in history.","Sysmon 11, file created","Ordinary crashes also create dumps, so history matters here.",0],
+["Audit log cleared",50,"f","Someone erased the Windows security log, which is a way to hide what they did.","The event appears at all.","Windows event 1102","",0],
+["Never-seen program in a user folder",40,"h","A program nobody has run here before started from a folder ordinary users can write to, where downloads and malware often land.","The program runs from such a folder, and its name never appears in history.","Sysmon 1, process started","New legitimate software can look the same, which is why it scores only 40.",0],
+["Domain policy created or linked",40,"h","Domain settings that apply to many machines were created or attached. Attackers can use this to push software to all of them.","A policy object or link changes, and history has no such change.","Windows events 5136 and 5137","",0],
+["Defender found a threat",40,"f","Microsoft Defender reported malware or suspicious behaviour.","Any of 7 threat events appears.","Defender 1006, 1007, 1015, 1116 to 1119","It counts once, however many alerts there are.",0],
+["Defender switched off",40,"f","Antivirus protection was turned off on this machine.","Any of 3 switch-off events appears.","Defender 5001, 5010, 5012","",0],
+["Big upload, almost no reply",40,"f","The machine sent a lot of data outside and got almost nothing back, which fits data being stolen.","At least 5,000 bytes sent to an outside address, with a reply under 500.","Zeek network log","Only checked on machines already at 60 to 99. It can settle a case without asking the model.",0],
+["First remote-control link between two machines",30,"h","Two machines that never controlled each other over Windows RPC now do. This can be an attacker moving across.","A first RPC connection on port 135 between that pair.","Zeek network log","Both machines get the points. Worth 60 instead of 30 if history has no such links at all.",0],
+["Connecting program was started by Office",30,"f","Word, Excel, Outlook or a PDF reader launched the program that went online. That is typical of a booby-trapped document.","The connecting program’s parent is an Office program or PDF reader.","Sysmon 1 and 3, joined by process id","Only added when the program’s outside connection is new.",7,1],
+["Office or a remote tool ran a new command",30,"h","A document or remote tool ran a PowerShell command this network has never used.","A PowerShell command name absent from history, started by Office, a remote tool or a program in ProgramData.","Sysmon 1, process started","In run 06, Outlook started a listing of the Domain Admins group.",1],
+["Ran a script from the policy share",30,"h","The machine ran something from the shared domain policy folder. On its own this can be normal administration.","The command line mentions that share, and no command in history does.","Sysmon 1, process started","",0],
+["New account created",30,"h","A user account was added. Attackers create accounts as a way back in.","An account is created, and history has no account creation at all.","Windows event 4720","",0],
+["Connecting program can run scripts",20,"f","The program going online can run other people’s code, such as PowerShell. Attackers prefer these because they are already installed.","The program is on a fixed list that includes PowerShell, mshta, rundll32, certutil and odbcconf.","Sysmon 3, network connection","Only added when the program’s outside connection is new.",7,1],
+["Remote start matches a network logon",20,"f","The suspicious remote program was preceded or followed at once by a logon from another machine. This supports the finding and names the account used.","A network logon from another known machine within 5 seconds of the remote start.","Windows event 4624, logon","Only checked after a suspicious remote start.",0,3],
+["Browser reached outside for the first time",10,"h","A browser went online for the first time in these logs. People browse, so this is only noted.","The browser has no outside connection in history and was not started by Office.","Sysmon 3, network connection","At 10 points it can never cause action by itself.",7]];
+const cls={h:"hist",f:"fix"},EX=[1,23,19,2];
+let st={on:[...EX],open:[1]};
+$("list").innerHTML=R.map((r,i)=>`<div class="rule"><div class="row"><button class="pick" id="p${i}" aria-label="Add to score: ${r[0]}"></button><button class="open" id="o${i}" aria-controls="m${i}"><span>${r[0]}</span><span class="pts"><i class="${cls[r[2]]}" style="width:${r[1]}%"></i>${r[1]}</span><span class="chev"></span></button></div>
+<div class="more" id="m${i}"><p>${r[3]}</p><dl><dt>Fires when</dt><dd>${r[4]}</dd><dt>Reads</dt><dd>${r[5]}</dd>${r[6]?`<dt>Note</dt><dd>${r[6]}</dd>`:""}<dt>Live runs</dt><dd>${r[7]?`Fired in ${r[7]} of 7`:"Has not fired yet"}</dd></dl></div></div>`).join("");
+const draw=()=>{
+ R.forEach((r,i)=>{const o=st.open.includes(i);$("p"+i).setAttribute("aria-pressed",st.on.includes(i));$("o"+i).setAttribute("aria-expanded",o);$("m"+i).hidden=!o});
+ $("all").textContent=st.open.length===R.length?"Collapse all":"Expand all";
+ const it=st.on.map(i=>R[i]),s=it.reduce((a,x)=>a+x[1],0),m=Math.max(200,s);
+ $("sim").innerHTML=`<span class="tick" style="left:${6000/m}%">60</span><span class="tick" style="left:${10000/m}%">100</span><div class="zone"><div class="z0" style="width:${6000/m}%"></div><div class="z1" style="width:${4000/m}%"></div><div class="z2" style="flex:1"></div></div><div class="bar" style="width:${s*100/m}%">${it.map(x=>`<i class="${cls[x[2]]}" style="width:${x[1]*100/s}%">${x[1]*100/m>=8?x[1]:""}</i>`).join("")}</div>`;
+ $("res").className="res"+(s>=60&&s<100?" ai":"");
+ $("res").innerHTML=`<b>${s} points</b>${s<60?"Keep watching.":s<100?"Ask the model whether the machine is compromised.":"Confirmed as compromised by code, without asking the model."}`};
+R.forEach((r,i)=>{
+ $("o"+i).onclick=()=>{st.open=st.open.includes(i)?st.open.filter(x=>x!==i):[...st.open,i];draw()};
+ // a dependent rule cannot fire without the rule it follows
+ $("p"+i).onclick=()=>{if(st.on.includes(i))st.on=st.on.filter(x=>x!==i&&R[x][8]!==i);else{const d=r[8];if(d!==undefined&&!st.on.includes(d))st.on.push(d);st.on.push(i)}draw()}});
+$("all").onclick=()=>{st.open=st.open.length===R.length?[]:R.map((_,i)=>i);draw()};
+$("clear").onclick=()=>{st.on=[];draw()};$("ex").onclick=()=>{st.on=[...EX];draw()};
+const start=d=>{if(d&&Array.isArray(d.on)&&Array.isArray(d.open))st=d;draw()};
+window.claude?.hot?.snapshot?.(()=>st);
+draw();if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body></html>
